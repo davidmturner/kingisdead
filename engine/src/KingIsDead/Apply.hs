@@ -2,6 +2,7 @@
 module KingIsDead.Apply
   ( MoveError (..)
   , applyMove
+  , applyLegal
   , nextSeat
   ) where
 
@@ -27,15 +28,20 @@ applyMove :: Move -> GameState -> Either MoveError GameState
 applyMove move g
   | Just _ <- ended g = Left GameOver
   | otherwise = case move of
-      Pass -> Right (pass g)
+      Pass -> Right (applyLegal Pass g)
       Play card effect summon
         | (card, effect) `notElem` legalPlays g -> Left (IllegalPlay card effect)
-        | otherwise ->
-            let seat = toAct g
-                afterEffect = applyEffect seat effect g
-             in if summon `notElem` summonOptions afterEffect
-                  then Left (IllegalSummon summon)
-                  else Right (finishAction seat card effect (summonFollower seat summon afterEffect))
+        | summon `notElem` summonOptions (applyEffect (toAct g) effect g) -> Left (IllegalSummon summon)
+        | otherwise -> Right (applyLegal move g)
+
+-- | Apply a move without checking it. Only for moves taken from
+-- 'legalMoves' or built from 'legalPlays' and 'summonOptions', such as by
+-- the computer players, which try many moves.
+applyLegal :: Move -> GameState -> GameState
+applyLegal Pass g = pass g
+applyLegal (Play card effect summon) g =
+  let seat = toAct g
+   in finishAction seat card effect (summonFollower seat summon (applyEffect seat effect g))
 
 -- | Passing forfeits the turn. When every player has passed in sequence, the
 -- contested region's power struggle is resolved, and play continues with the
