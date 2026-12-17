@@ -367,6 +367,9 @@ These are gaps or ambiguities in the rulebook text. They are recorded here so th
 5. **"Controlled by the Scots/Welsh/English".** The Support cards (§6.1–§6.3) and the cunning cards in §7.9–§7.12 refer to a region "controlled by" a faction. §4.3 uses "controlled region" to mean any region with a control or instability disc. The faction-specific wording most naturally means a region holding that faction's control disc.
 6. **Anti-undo (§6.6, §6.7).** The rulebook does not define exactly when an action counts as "undoing" an earlier one. The plainest reading is the same two followers swapped back between the same two regions.
 7. **Plot (§7.4) in an invasion, and in four-player games.** The rulebook says Plot counts as a follower of a faction of the player's choice "when deciding the winner of the game". It gives Plot's special tiebreak only for a coronation.
+8. **Second rank shared at a coronation.** §5.3 breaks a tie with "the second most powerful faction". Two factions that control no regions have no ranking between them, so there may be no single second faction.
+9. **Every tiebreak fails.** Neither ending says what happens if the tied players are still tied after the last tiebreak. For example, nobody may have played all their cards, or nobody may have played a card before an invasion.
+10. **"The team who first played all their action cards" (§8.3).** It is unclear whether a team has done so when one of its players has, or only when both have.
 
 ## Appendix C: House rulings
 
@@ -381,3 +384,11 @@ These are gaps or ambiguities in the rulebook text. They are recorded here so th
 | C5 | "Controlled by the Scots/Welsh/English" | Means a region holding that faction's control disc. Unstable regions do not count. |
 | C6 | What counts as undoing a Manoeuvre or Outmanoeuvre | A different player's swap that exactly reverses the previous action's swap: the same factions moved back between the same regions, with no other action taken in between. |
 | C7 | Plot in an invasion, and in four-player games | Plot counts as one follower of the chosen faction in every ending. Its special tiebreak applies only in a coronation, as written. In a four-player game it counts in its owner's court, and in the team's combined followers in an invasion. |
+
+The rulings below were found while building the scoring. They are **proposed and awaiting David's confirmation**. The engine implements them for now.
+
+| # | Gap (Appendix B) | Proposed ruling |
+|---|---|---|
+| C8 | Second rank shared at a coronation | Skip that tiebreak step and go on to the next one. |
+| C9 | Every tiebreak fails | The tied players (or teams) share the win. |
+| C10 | When a team has played all its cards | When both its players have. The team that got there first wins. |
