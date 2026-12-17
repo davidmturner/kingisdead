@@ -15,12 +15,21 @@ library
   import:           shared
   hs-source-dirs:   src
   exposed-modules:  KingIsDead
+                    KingIsDead.Board
+                    KingIsDead.Setup
+                    KingIsDead.Types
   build-depends:    containers >=0.7 && <0.9
+                  , random >=1.2 && <1.4
 
 test-suite spec
   import:           shared
   type:             exitcode-stdio-1.0
   hs-source-dirs:   test
   main-is:          Spec.hs
+  other-modules:    BoardSpec
+                    SetupSpec
   build-depends:    kingisdead
+                  , containers
                   , hspec >=2.11 && <2.12
+                  , QuickCheck >=2.14 && <2.16
+                  , random
