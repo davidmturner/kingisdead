@@ -2,15 +2,11 @@ module SetupSpec (spec) where
 
 import Data.List (sort)
 import Data.Map.Strict qualified as Map
+import Fixtures (setUp)
 import KingIsDead
 import System.Random (mkStdGen)
 import Test.Hspec
 import Test.QuickCheck hiding (total)
-
-setUp :: Int -> Mode -> Int -> GameState
-setUp n m seed =
-  either (error . show) id $
-    newGame (SetupOptions n m (Seat 0)) (mkStdGen seed)
 
 players :: Gen Int
 players = chooseInt (2, 4)

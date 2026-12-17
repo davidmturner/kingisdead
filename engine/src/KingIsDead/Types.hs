@@ -242,10 +242,8 @@ data GameState = GameState
   -- ^ Number of actions taken so far in the game.
   , lastPlayedAt :: Map Seat Int
   -- ^ For each seat, the value of 'actionsTaken' after its most recent
-  -- action. Used by the invasion tiebreak (§5.2).
-  , handEmptiedAt :: Map Seat Int
-  -- ^ For each seat that has played all its cards, the value of
-  -- 'actionsTaken' when it did. Used by the coronation tiebreak (§5.3).
+  -- action. Used by the last tiebreak of each ending (§5.2; §5.3 as
+  -- clarified by the designer, rules D1).
   , ended :: Maybe Ending
   }
   deriving (Eq, Show)
