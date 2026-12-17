@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The King Is Dead build plan</title>
-<meta name="claude:search" content="A proposed architecture and implementation plan for a playable digital version of the board game The King Is Dead, with a pure Haskell rules engine, a Haskell game server and a web interface where each seat can be human or computer. Diagrams show the system, the engine modules, the turn state machine and the message flow of a turn. It ends with a phased delivery plan and open rule questions to decide.">
+<meta name="claude:search" content="A proposed architecture and implementation plan for a playable digital version of the board game The King Is Dead, with a pure Haskell rules engine, a Haskell game server and a web interface where each seat can be human or computer. Diagrams show the system, the engine modules, the turn state machine and the message flow of a turn. It ends with a phased delivery plan and the rulings adopted for gaps in the rulebook.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Inter:wght@400;600&display=swap">
 <style>
@@ -198,7 +198,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
 <div class="two">
 <div>
 <h3>Core types (sketch)</h3>
-<p>The state describes exactly what is on the table, plus the minimum history the rules need: the pass streak, the last swap for the anti-undo rule, who played a card most recently and who emptied their hand first.</p>
+<p>The state describes exactly what is on the table, plus the minimum history the rules need: the pass streak, the last swap for the anti-undo rule, and when each player last played a card. Faction power is worked out from the region cards, so it is not stored.</p>
 </div>
 <div class="code">
 <button type="button" data-copy="types">Copy</button>
@@ -219,9 +219,8 @@ data GameState = GameState
   , toAct      :: Seat
   , passStreak :: Int
   , lastSwap   :: Maybe SwapRecord          -- anti-undo, §6.6–6.7
-  , lastWinner :: Maybe Faction             -- faction ranking, §5.3
-  , lastPlayer :: Maybe Seat                -- invasion tiebreak, §5.2
-  , firstEmpty :: Maybe Seat                -- coronation tiebreak, §5.3
+  , actionsTaken :: Int
+  , lastPlayedAt :: Map Seat Int            -- tiebreaks, §5.2, rules D1
   , mode       :: Basic | Advanced
   }
 
@@ -428,20 +427,20 @@ WS   /games/:id/live?seat=n  pushes views after every move</pre>
 
 <section class="band" id="questions">
 <div class="wrap">
-<h2>Decide these before phase 2</h2>
-<p>Items 1–7 are the gaps listed in Appendix B of <code>docs/rules.md</code>. The rulebook doesn't settle them, so each one needs a ruling. The proposals below are mine, not the rulebook's.</p>
+<h2>Rule gaps: decided</h2>
+<p>These are the gaps listed in Appendix B of <code>docs/rules.md</code>. David adopted these rulings on 2026-12-17. Where the designer has ruled online, his ruling is used: see Appendix D of the rules. Items 8–10 there (scoring ties) were added while building the scoring.</p>
 <div class="two">
 <div>
-<div class="q"><span class="tag">1 · Three players</span><p>Proposal: base rules, unchanged.</p></div>
-<div class="q"><span class="tag">2 · Supply runs out in setup</span><p>Proposal: can't happen with the real counts; the engine asserts it.</p></div>
-<div class="q"><span class="tag">3 · No follower left on the board to summon</span><p>Proposal: the summon is skipped.</p></div>
-<div class="q"><span class="tag">4 · Negotiation disc when you have none</span><p>Proposal: the swap still happens, with no disc placed. This can only arise when Spy copies Negotiate.</p></div>
+<div class="q"><span class="tag">1 · Three players</span><p>Ruling: base rules, unchanged.</p></div>
+<div class="q"><span class="tag">2 · Supply runs out in setup</span><p>Ruling: can't happen with the real counts; the engine asserts it.</p></div>
+<div class="q"><span class="tag">3 · No follower left on the board to summon</span><p>Ruling: the summon is skipped.</p></div>
+<div class="q"><span class="tag">4 · Negotiation disc when you have none</span><p>Ruling: the swap still happens, with no disc placed. This can only arise when Spy copies Negotiate.</p></div>
 </div>
 <div>
-<div class="q"><span class="tag">5 · "Controlled by the Scots"</span><p>Proposal: only regions holding a Scottish control disc, not unstable regions.</p></div>
-<div class="q"><span class="tag">6 · What counts as an undo</span><p>Proposal: a different player swaps the same two factions back between the same two regions, with no action in between.</p></div>
-<div class="q"><span class="tag">7 · Plot in an invasion and in teams</span><p>Proposal: Plot counts as one follower of the chosen faction in every ending. Its special tiebreak applies only in a coronation, as written. In teams, it counts in the owner's court.</p></div>
-<div class="q"><span class="tag">8 · Where people play</span><p>Proposal: one screen first (hot seat), with play across devices after phase 5. The API already allows it.</p></div>
+<div class="q"><span class="tag">5 · "Controlled by the Scots"</span><p>Ruling: only regions holding a Scottish control disc, not unstable regions.</p></div>
+<div class="q"><span class="tag">6 · What counts as an undo</span><p>Ruling: a different player swaps the same two factions back between the same two regions, with no action in between.</p></div>
+<div class="q"><span class="tag">7 · Plot in an invasion and in teams</span><p>Designer ruling D2: Plot counts only in a coronation. In teams, it counts in the owner's court.</p></div>
+<div class="q"><span class="tag">8 · Where people play</span><p>Ruling: one screen first (hot seat), with play across devices after phase 5. The API already allows it.</p></div>
 </div>
 </div>
 </div>

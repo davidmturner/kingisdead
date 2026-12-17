@@ -4,6 +4,7 @@ Canonical rules reference for this project. This file restates every rule in the
 
 - **Source:** *The King Is Dead*, Second Edition, rulebook (12 pages). Osprey Games, 2020. Game design: Peer Sylvester. <https://ospreypublishing.com/media/3yxddtqg/tkid2_rulebook.pdf>
 - **Wording:** Rules text is a close restatement of the rulebook. Flavour text is left out. Text in *italics* restates the rulebook's own italic clarifications and examples.
+- **Designer clarifications:** The designer has since ruled on some points online. [Appendix D](#appendix-d-designer-clarifications) records those rulings, and they take precedence over the printed text where the two differ. Sections affected are marked **See D#**.
 - **Not in the rulebook text:** The rulebook never lists which regions border each other. That is shown only on the board map. [Appendix A](#appendix-a-region-borders-read-from-the-board-map) records the borders as read from the map. It is marked as a reading of the map, not as rulebook text.
 
 Section numbers (§) exist so that engine code comments can cite them.
@@ -158,7 +159,7 @@ The game ends with either a **French invasion** or the **coronation** of a new r
 2. **Faction power:** the faction with the highest number of controlled regions is the most powerful. If two factions control the same number of regions, the faction that most recently won a power struggle is more powerful. *Which power struggle happened last can always be seen from the region cards around the board.*
 3. **The winner is the player with the most followers of the most powerful faction in court.**
 4. **Tie:** the tied player with the most followers of the **second** most powerful faction in court wins.
-5. **Still tied:** the player who **first** played all their action cards wins.
+5. **Still tied:** the player who **first** played all their action cards wins. **See D1:** the designer has ruled that this means the tied player whose last action card was played earliest.
 
 *Worked example in the rulebook: the Coronation card ranks the Welsh 1st, the Scots 2nd and the English 3rd. The Welsh are the most powerful faction, so the player with the most Welsh followers in court wins. If players were tied for the most Welsh followers, the tied player with the most Scottish followers in court would win.*
 
@@ -240,7 +241,7 @@ Each player starts the basic game with these eight cards: Scottish Support, Wels
 
 ### §7.4 Plot
 
-- **This action cannot be taken during the game.**
+- **This action cannot be taken during the game.** **See D2 and D3** for how Plot works at the end of the game.
 - When deciding the winner of the game, reveal this card. **It counts as a follower of a faction of the player's choice.**
 - If the game ends in a coronation and the player is **tied for support among the two most powerful factions**, they win the game. This supersedes the normal tiebreaker (the player who played all their action cards first).
 
@@ -328,7 +329,7 @@ Each player starts the basic game with these eight cards: Scottish Support, Wels
 2. Place the victory card Coronation side up and determine the power of the factions as in the normal game (§5.3).
 3. **The player with the most followers of the most powerful faction in court wins, and so does their teammate.** *The uncrowned player becomes the power behind the throne.*
 4. **Tie:** the tied player with the most followers of the second most powerful faction in court wins (with their teammate).
-5. **Still tied:** the team that first played all its action cards wins.
+5. **Still tied:** the team that first played all its action cards wins. **See D1 and C10.**
 
 ---
 
@@ -373,22 +374,34 @@ These are gaps or ambiguities in the rulebook text. They are recorded here so th
 
 ## Appendix C: House rulings
 
-> **Not rulebook text.** These are this project's rulings on the gaps in Appendix B. David adopted them on 2026-12-17. The engine implements them, and its code cites them as C1 to C7.
+> **Not rulebook text.** These are this project's rulings on the gaps in Appendix B. David adopted them on 2026-12-17. Where a designer clarification (Appendix D) covers a point, it is noted here. The engine implements these, and its code cites them by number.
 
 | # | Gap (Appendix B) | Ruling |
 |---|---|---|
 | C1 | Three-player game | Use the base rules unchanged. |
 | C2 | Supply runs out during setup | Cannot happen with the real component counts. The engine treats it as an internal error. |
-| C3 | No followers in any region when summoning | The summon is skipped. |
-| C4 | Negotiate when the player has no negotiation disc | The swap still happens, and no disc is placed. This can only arise when Spy copies Negotiate. |
+| C3 | No followers in any region when summoning | The summon is skipped. The card can still be played. *Confirmed by D4.* |
+| C4 | Negotiate when the player has no negotiation disc | The swap still happens, and no disc is placed. This can only arise when Spy copies Negotiate. *Confirmed by D5.* |
 | C5 | "Controlled by the Scots/Welsh/English" | Means a region holding that faction's control disc. Unstable regions do not count. |
-| C6 | What counts as undoing a Manoeuvre or Outmanoeuvre | A different player's swap that exactly reverses the previous action's swap: the same factions moved back between the same regions, with no other action taken in between. |
-| C7 | Plot in an invasion, and in four-player games | Plot counts as one follower of the chosen faction in every ending. Its special tiebreak applies only in a coronation, as written. In a four-player game it counts in its owner's court, and in the team's combined followers in an invasion. |
+| C6 | What counts as undoing a Manoeuvre or Outmanoeuvre | A different player's swap that exactly reverses the previous action's swap, restoring the earlier board, with no other action taken in between. A swap that moves the same followers somewhere else, or only partly reverses the earlier swap, is allowed. *Confirmed and extended by D6.* |
+| C7 | Plot in an invasion, and in four-player games | **Replaced by D2:** Plot counts only in a coronation. In a four-player game it counts in its owner's court. |
+| C8 | Second rank shared at a coronation (two factions control no regions) | Skip that tiebreak step and go on to the next one. |
+| C9 | Every tiebreak fails | In a coronation, a tied player who never played an action card counts as having stopped playing earliest (D1). In an invasion, one counts as having played least recently. If tied players are still level after that, they share the win. |
+| C10 | The last coronation tiebreak with four players | Following D1: the team whose most recent action card was played earliest wins. A player who never played counts as above (C9). |
 
-The rulings below were found while building the scoring. They are **proposed and awaiting David's confirmation**. The engine implements them for now.
+## Appendix D: Designer clarifications
 
-| # | Gap (Appendix B) | Proposed ruling |
-|---|---|---|
-| C8 | Second rank shared at a coronation | Skip that tiebreak step and go on to the next one. |
-| C9 | Every tiebreak fails | The tied players (or teams) share the win. |
-| C10 | When a team has played all its cards | When both its players have. The team that got there first wins. |
+> **Not printed rulebook text.** The designer, Peer Sylvester, answered these points on BoardGameGeek, posting as "Peerchen". They are taken from the RulesPal FAQ for this edition, <https://rulespal.com/the-king-is-dead-second-edition/faq>, which cites each BoardGameGeek post. The original posts could not be checked directly: BoardGameGeek refused automated access. David adopted these on 2026-12-17. Where they differ from the printed rules, they take precedence.
+
+| # | Topic | Clarification | Source (BoardGameGeek thread / article, as cited by RulesPal) |
+|---|---|---|---|
+| D1 | Last coronation tiebreak (§5.3 step 5) | The winner is the tied player who stopped playing action cards earliest: the one whose last action card was played least recently. Cards left in hand do not matter. This differs from the printed wording. | 2552085 / 36602699 and 37554855. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/coronation-tie-after-followers-last-card) |
+| D2 | Plot in an invasion (§7.4) | Plot counts only in a coronation. Its follower and its tiebreak do not apply in an invasion. | 2552085 / 36443271. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/plot-not-used-in-invasion) |
+| D3 | Revealing Plot (§7.4) | Plot is revealed, not played. It does not count as an action card for any "played first" or "played last" tiebreak. | 2592068 / 36887479; 2639358 / 37840438. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/plot-reveal-not-a-played-card) |
+| D4 | Summoning with no followers on the board (§4.4) | The card can still be played, and its effect resolved as far as possible. No follower is taken. | 3395365 / 45092247. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/summon-with-no-followers-on-map) |
+| D5 | Spy copying Negotiate (§7.1) | Spy copies the full effect, including placing a negotiation disc, but only if the player has a disc left. | 2706254 / 38245484. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/spy-copies-negotiate-disc) |
+| D6 | Undoing a swap (§6.6, §6.7) | Reversing the exact same swap is not allowed, because it restores the earlier board. Moving the same followers somewhere else is allowed. A 2-for-1 swap that moves one follower back while also moving another is allowed, because the board ends up different. | 2664247 / 37767293; 3010282 / 41541174 and 41541317. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/undo-manoeuvre-outmanoeuvre), [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/two-for-one-partly-undoes-swap) |
+| D7 | Choosing where to resolve a partial action (§4.5) | A region where the whole action can be carried out must be chosen. Only if no region allows that may the action be resolved in part, and then in the region where the most can be done. | 3705933 / 47658856. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/partial-action-region-choice) |
+| D8 | Playing a Support card with nowhere to place followers (§4.5, §6.1–§6.3) | The card can still be played, and a follower is still summoned. | 2609498 / 37109858. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/english-support-no-placement-still-play) |
+| D9 | "A region bordering a controlled region" (§6.1–§6.3) | A region never borders itself. A faction's controlled region is not itself a valid target for its Support card. | 2650531 / 37611752. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/support-home-region-not-bordering-itself) |
+| D10 | Moving a follower out of the last region (§4.2, §4.4) | A summon is still required after every action, even if it leaves the contested region empty. An empty region becomes unstable. | 2674743 / 37890669. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/last-follower-final-region) |
