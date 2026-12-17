@@ -5,6 +5,7 @@ import PlacementSpec qualified
 import ScoreSpec qualified
 import SetupSpec qualified
 import StruggleSpec qualified
+import SwapSpec qualified
 import TurnSpec qualified
 import Test.Hspec
 
@@ -16,3 +17,4 @@ main = hspec $ do
   describe "Scoring" ScoreSpec.spec
   describe "Turns" TurnSpec.spec
   describe "Placement cards" PlacementSpec.spec
+  describe "Swap cards" SwapSpec.spec
