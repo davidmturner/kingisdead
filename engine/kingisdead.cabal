@@ -37,6 +37,7 @@ test-suite spec
                     ScoreSpec
                     SetupSpec
                     StruggleSpec
+                    SwapSpec
                     TurnSpec
   build-depends:    kingisdead
                   , containers

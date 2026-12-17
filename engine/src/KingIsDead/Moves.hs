@@ -8,6 +8,7 @@ module KingIsDead.Moves
   , summonOptions
   , supportTargets
   , supportFaction
+  , isUndo
   ) where
 
 import Control.Monad (replicateM)
@@ -48,8 +49,10 @@ cardEffects card g = case card of
   WelshSupport -> support Welsh g
   EnglishSupport -> support English g
   Assemble -> assemble g
-  -- Not yet implemented: Negotiate, Manoeuvre, Outmanoeuvre, and the cunning
-  -- actions (advanced game).
+  Negotiate -> negotiate g
+  Manoeuvre -> manoeuvre g
+  Outmanoeuvre -> outmanoeuvre g
+  -- Not yet implemented: the cunning actions (advanced game).
   _ -> []
 
 -- | Followers a seat may summon after an action (§4.4): any follower in any
@@ -113,3 +116,109 @@ assemble g
   where
     available = [f | f <- allFactions, count f (supply g) > 0]
     open = openRegions g
+
+-- ---------------------------------------------------------------------------
+-- Negotiate (§6.5)
+
+-- | Swap two face-up region cards that carry no negotiation disc, and put the
+-- player's disc on one of them. With no disc left, the swap still happens
+-- (house ruling C4, D5). Fewer than two eligible cards: no effect.
+negotiate :: GameState -> [Effect]
+negotiate g
+  | length eligible < 2 = [NoEffect]
+  | otherwise =
+      [ SwapRegionCards s1 s2 disc
+      | (s1, r1) <- eligible
+      , (s2, r2) <- eligible
+      , s1 < s2
+      , disc <- if hasDisc then [Just r1, Just r2] else [Nothing]
+      ]
+  where
+    eligible = [(s, rcRegion c) | (s, c) <- Map.toAscList (track g), rcFaceUp c, not (rcNegotiated c)]
+    hasDisc = Map.findWithDefault 0 (toAct g) (negotiationDiscs g) > 0
+
+-- ---------------------------------------------------------------------------
+-- Manoeuvre (§6.6) and Outmanoeuvre (§6.7)
+
+-- | Each faction present in each region, once.
+occupied :: GameState -> [(Region, Faction)]
+occupied g =
+  [ (r, f)
+  | (r, rs) <- Map.toList (regions g)
+  , (f, n) <- poolToList (followers rs)
+  , n > 0
+  ]
+
+-- | Swap a follower in one region with a follower in any other region. If a
+-- swap is possible it must be made. Same-faction swaps are allowed.
+manoeuvre :: GameState -> [Effect]
+manoeuvre g = orNoEffect (allowed Manoeuvre g swaps)
+  where
+    cells = occupied g
+    swaps =
+      [ SwapFollowers (a, [x]) (b, [y])
+      | (a, x) <- cells
+      , (b, y) <- cells
+      , a < b
+      ]
+
+-- | Swap a follower in one region with two followers in a bordering region.
+-- If no such swap is possible, swap a follower with a single follower in a
+-- bordering region instead (§6.7, D7).
+outmanoeuvre :: GameState -> [Effect]
+outmanoeuvre g = orNoEffect (if null full then single else full)
+  where
+    cells = occupied g
+    pairsIn b =
+      let pool = followersIn b g
+       in [ [f1, f2]
+          | f1 <- allFactions
+          , f2 <- allFactions
+          , f1 <= f2
+          , if f1 == f2 then count f1 pool >= 2 else count f1 pool >= 1 && count f2 pool >= 1
+          ]
+    full =
+      allowed Outmanoeuvre g
+        [ SwapFollowers (a, [x]) (b, ys)
+        | (a, x) <- cells
+        , b <- bordering a
+        , ys <- pairsIn b
+        ]
+    single =
+      allowed Outmanoeuvre g
+        [ SwapFollowers (a, [x]) (b, [y])
+        | (a, x) <- cells
+        , (b, y) <- cells
+        , a < b
+        , b `elem` bordering a
+        ]
+
+orNoEffect :: [Effect] -> [Effect]
+orNoEffect [] = [NoEffect]
+orNoEffect es = es
+
+-- | Drop the swaps the anti-undo rule forbids.
+allowed :: Card -> GameState -> [Effect] -> [Effect]
+allowed card g = filter (not . isUndo card g)
+
+-- | Whether playing this card with this effect would undo another player's
+-- Manoeuvre or Outmanoeuvre: the previous action was the same card, played by
+-- someone else, and this swap restores the board as it was before it
+-- (§6.6, §6.7, house ruling C6, D6). Passes and power struggles in between do
+-- not count as actions.
+isUndo :: Card -> GameState -> Effect -> Bool
+isUndo card g effect = case lastAction g of
+  Just la ->
+    laCard la == card
+      && laSeat la /= toAct g
+      && card `elem` [Manoeuvre, Outmanoeuvre]
+      && movement effect == Map.map negate (movement (laEffect la))
+  Nothing -> False
+
+-- | The net change a swap makes to each region's followers.
+movement :: Effect -> Map.Map (Region, Faction) Int
+movement (SwapFollowers (a, fromA) (b, fromB)) =
+  Map.filter (/= 0) . Map.fromListWith (+) $
+    concat [[((a, f), -1), ((b, f), 1)] | f <- fromA]
+      <> concat [[((b, f), -1), ((a, f), 1)] | f <- fromB]
+movement _ = Map.empty
