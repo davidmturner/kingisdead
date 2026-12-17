@@ -6,8 +6,12 @@ module KingIsDead
   ( module KingIsDead.Types
   , module KingIsDead.Board
   , module KingIsDead.Setup
+  , module KingIsDead.Struggle
+  , module KingIsDead.Score
   ) where
 
 import KingIsDead.Board
+import KingIsDead.Score
 import KingIsDead.Setup
+import KingIsDead.Struggle
 import KingIsDead.Types

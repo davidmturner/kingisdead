@@ -16,7 +16,9 @@ library
   hs-source-dirs:   src
   exposed-modules:  KingIsDead
                     KingIsDead.Board
+                    KingIsDead.Score
                     KingIsDead.Setup
+                    KingIsDead.Struggle
                     KingIsDead.Types
   build-depends:    containers >=0.7 && <0.9
                   , random >=1.2 && <1.4
@@ -27,7 +29,10 @@ test-suite spec
   hs-source-dirs:   test
   main-is:          Spec.hs
   other-modules:    BoardSpec
+                    Fixtures
+                    ScoreSpec
                     SetupSpec
+                    StruggleSpec
   build-depends:    kingisdead
                   , containers
                   , hspec >=2.11 && <2.12
