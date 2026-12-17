@@ -8,6 +8,7 @@ module KingIsDead.Score
 
 import Data.Function (on)
 import Data.List (groupBy, sortBy)
+import Data.Maybe (fromMaybe)
 import Data.Map.Strict qualified as Map
 import Data.Ord (Down (..), comparing)
 import KingIsDead.Types
@@ -71,13 +72,10 @@ best key xs = let top = maximum (map key xs) in filter ((== top) . key) xs
 court :: GameState -> Seat -> Pool
 court g s = Map.findWithDefault emptyPool s (courts g)
 
--- | Most recent action first. A seat that never played ranks last.
-lastPlayed :: GameState -> Seat -> Maybe Int
-lastPlayed g s = Map.lookup s (lastPlayedAt g)
-
--- | Earliest to empty their hand first. A seat that has not ranks last.
-emptiedFirst :: GameState -> Seat -> Maybe (Down Int)
-emptiedFirst g s = Down <$> Map.lookup s (handEmptiedAt g)
+-- | When a seat last played an action card. A seat that never played counts
+-- as playing at time 0, before any action (house ruling C9).
+lastPlayed :: GameState -> Seat -> Int
+lastPlayed g s = fromMaybe 0 (Map.lookup s (lastPlayedAt g))
 
 -- §5.2: most complete sets; tie goes to whoever most recently played a card.
 soloInvasion :: GameState -> [Seat]
@@ -85,10 +83,11 @@ soloInvasion g =
   best (lastPlayed g) . best (completeSets . court g) $ seats (numPlayers g)
 
 -- §5.3: most followers of the most powerful faction; then of the second most
--- powerful; then whoever first played all their cards.
+-- powerful; then, as the designer clarified (rules D1), whoever stopped
+-- playing action cards earliest. Cards left in hand do not matter.
 soloCoronation :: GameState -> [[Faction]] -> [Seat]
 soloCoronation g ranking =
-  best (emptiedFirst g) . byFactions g ranking $ seats (numPlayers g)
+  best (Down . lastPlayed g) . byFactions g ranking $ seats (numPlayers g)
 
 -- | The first two coronation tiebreak steps, shared by solo and team play.
 --
@@ -115,11 +114,11 @@ teamInvasion g =
     teamSets t = completeSets (foldr (poolUnion . court g) emptyPool t)
 
 -- §8.3: courts stay separate. The winning player's teammate also wins. The
--- last tiebreak goes to the team that first played all its action cards
--- (house ruling C10: a team has done so when both its players have).
+-- last tiebreak goes to the team whose most recent action card was played
+-- earliest (rules D1, applied to teams by house ruling C10).
 teamCoronation :: GameState -> [[Faction]] -> [Seat]
 teamCoronation g ranking =
-  concat . best teamDone $ teamsOf (byFactions g ranking (seats 4))
+  concat . best stoppedEarliest $ teamsOf (byFactions g ranking (seats 4))
   where
     teamsOf ss = [t | t <- teams, any (`elem` t) ss]
-    teamDone t = fmap minimum (traverse (emptiedFirst g) t)
+    stoppedEarliest t = Down (maximum (map (lastPlayed g) t))

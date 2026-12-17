@@ -81,12 +81,28 @@ spec = do
       winners (withCourts [[(Welsh, 3), (Scots, 1)], [(Welsh, 3), (Scots, 2)], []] welshFirst)
         `shouldBe` [Seat 1]
 
-    it "then goes to the player who first played all their action cards" $ do
+    it "then goes to whoever stopped playing cards earliest (rules D1)" $ do
       let g =
             (withCourts [[(Welsh, 3)], [(Welsh, 3)], [(Welsh, 3)]] welshFirst)
-              { handEmptiedAt = Map.fromList [(Seat 2, 20), (Seat 1, 22)]
+              { lastPlayedAt = Map.fromList [(Seat 0, 21), (Seat 1, 22), (Seat 2, 17)]
               }
       winners g `shouldBe` [Seat 2]
+
+    it "ignores cards left in hand for that tiebreak (rules D1)" $ do
+      -- Seat 0 still holds cards but stopped playing earlier than seat 1.
+      let g =
+            (withCourts [[(Welsh, 3)], [(Welsh, 3)], []] welshFirst)
+              { hands = Map.fromList [(Seat 0, [Assemble, Negotiate]), (Seat 1, []), (Seat 2, [])]
+              , lastPlayedAt = Map.fromList [(Seat 0, 12), (Seat 1, 19)]
+              }
+      winners g `shouldBe` [Seat 0]
+
+    it "treats a player who never played as stopping earliest (house ruling C9)" $ do
+      let g =
+            (withCourts [[(Welsh, 3)], [(Welsh, 3)], []] welshFirst)
+              { lastPlayedAt = Map.fromList [(Seat 0, 4)]
+              }
+      winners g `shouldBe` [Seat 1]
 
     it "skips the second-faction step when that rank is shared (house ruling C8)" $ do
       let g =
@@ -97,7 +113,7 @@ spec = do
               (setUp 2 Basic 1)
           g' =
             (withCourts [[(English, 2), (Scots, 4)], [(English, 2), (Welsh, 1)]] g)
-              { handEmptiedAt = Map.fromList [(Seat 1, 15)]
+              { lastPlayedAt = Map.fromList [(Seat 0, 16), (Seat 1, 15)]
               }
       winners g' `shouldBe` [Seat 1]
 
@@ -166,10 +182,10 @@ spec = do
       winners (withCourts [[(Scots, 1)], [(Scots, 4)], [(Scots, 3)], []] (scotsFirst 4))
         `shouldBe` [Seat 1, Seat 3]
 
-    it "goes to the team that first played all its cards when still tied (house ruling C10)" $ do
+    it "goes to the team that stopped playing cards earliest when still tied (D1, house ruling C10)" $ do
       let g =
             (withCourts [[(Scots, 2)], [(Scots, 2)], [], []] (scotsFirst 4))
-              { handEmptiedAt = Map.fromList [(Seat 0, 10), (Seat 1, 12), (Seat 3, 13)]
+              { lastPlayedAt = Map.fromList [(Seat 0, 10), (Seat 1, 12), (Seat 2, 16), (Seat 3, 13)]
               }
-      -- Team 0+2 never finished (seat 2 has cards left). Team 1+3 finished at 13.
+      -- Team 0+2 last played at 16; team 1+3 last played at 13, earlier.
       winners g `shouldBe` [Seat 1, Seat 3]
