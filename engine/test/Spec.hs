@@ -1,9 +1,11 @@
 module Main (main) where
 
 import BoardSpec qualified
+import PlacementSpec qualified
 import ScoreSpec qualified
 import SetupSpec qualified
 import StruggleSpec qualified
+import TurnSpec qualified
 import Test.Hspec
 
 main :: IO ()
@@ -12,3 +14,5 @@ main = hspec $ do
   describe "Setup" SetupSpec.spec
   describe "Power struggles" StruggleSpec.spec
   describe "Scoring" ScoreSpec.spec
+  describe "Turns" TurnSpec.spec
+  describe "Placement cards" PlacementSpec.spec

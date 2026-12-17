@@ -54,6 +54,7 @@ newGame opts g0
           , passStreak = 0
           , actionsTaken = 0
           , lastPlayedAt = Map.empty
+          , lastAction = Nothing
           , ended = Nothing
           }
   where

@@ -8,7 +8,14 @@ module KingIsDead
   , module KingIsDead.Setup
   , module KingIsDead.Struggle
   , module KingIsDead.Score
+  , module KingIsDead.Effects
+  , module KingIsDead.Moves
+  , module KingIsDead.Apply
   ) where
+
+import KingIsDead.Apply
+import KingIsDead.Effects
+import KingIsDead.Moves
 
 import KingIsDead.Board
 import KingIsDead.Score

@@ -40,6 +40,12 @@ module KingIsDead.Types
   , Mode (..)
   , Ending (..)
   , GameState (..)
+
+    -- * Moves
+  , Effect (..)
+  , Summon
+  , Move (..)
+  , LastAction (..)
   , followersOnBoard
   , followerTotal
   ) where
@@ -244,6 +250,9 @@ data GameState = GameState
   -- ^ For each seat, the value of 'actionsTaken' after its most recent
   -- action. Used by the last tiebreak of each ending (§5.2; §5.3 as
   -- clarified by the designer, rules D1).
+  , lastAction :: Maybe LastAction
+  -- ^ The most recent action. Passes and power struggles are not actions.
+  -- Used by the anti-undo rule (§6.6, §6.7).
   , ended :: Maybe Ending
   }
   deriving (Eq, Show)
@@ -258,3 +267,38 @@ followerTotal g =
   total (followersOnBoard g)
     + total (supply g)
     + sum (map total (Map.elems (courts g)))
+
+-- ---------------------------------------------------------------------------
+-- Moves
+
+-- | The resolved effect of an action card: every choice the card asks for.
+data Effect
+  = NoEffect
+  -- ^ The card could not be resolved at all (§4.5).
+  | PlaceFollowers [(Region, Faction)]
+  -- ^ Followers placed from the supply. Sorted.
+  | SwapRegionCards Slot Slot (Maybe Region)
+  -- ^ Negotiate (§6.5): swap the cards in two spaces (lower space first),
+  -- and put the negotiation disc on the card for this region, which is one
+  -- of the two. 'Nothing' if the player has no disc left (house ruling C4).
+  | SwapFollowers (Region, [Faction]) (Region, [Faction])
+  -- ^ Manoeuvre and Outmanoeuvre (§6.6, §6.7). The followers listed for the
+  -- first region move to the second, and those listed for the second move
+  -- to the first. Factions are sorted.
+  deriving (Eq, Ord, Show)
+
+-- | The follower summoned to court after an action (§4.4). 'Nothing' only
+-- when no region has a follower to take (house ruling C3).
+type Summon = Maybe (Region, Faction)
+
+data Move
+  = Pass
+  | Play Card Effect Summon
+  deriving (Eq, Ord, Show)
+
+data LastAction = LastAction
+  { laSeat :: Seat
+  , laCard :: Card
+  , laEffect :: Effect
+  }
+  deriving (Eq, Show)

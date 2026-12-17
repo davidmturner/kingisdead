@@ -15,7 +15,10 @@ library
   import:           shared
   hs-source-dirs:   src
   exposed-modules:  KingIsDead
+                    KingIsDead.Apply
                     KingIsDead.Board
+                    KingIsDead.Effects
+                    KingIsDead.Moves
                     KingIsDead.Score
                     KingIsDead.Setup
                     KingIsDead.Struggle
@@ -30,9 +33,11 @@ test-suite spec
   main-is:          Spec.hs
   other-modules:    BoardSpec
                     Fixtures
+                    PlacementSpec
                     ScoreSpec
                     SetupSpec
                     StruggleSpec
+                    TurnSpec
   build-depends:    kingisdead
                   , containers
                   , hspec >=2.11 && <2.12
