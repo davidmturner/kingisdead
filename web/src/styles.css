@@ -520,3 +520,54 @@ span.token.english {
     scroll-behavior: auto !important;
   }
 }
+
+/* Move picker ----------------------------------------------------------- */
+
+.picker {
+  padding: 0.9rem 1rem 1rem;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background: var(--page);
+}
+
+.picker h2 {
+  font-size: var(--step-1);
+}
+
+.picker .chosen {
+  margin: 0.25rem 0 0.75rem;
+  padding-left: 1.4rem;
+}
+
+.picker .chosen li.forced {
+  color: var(--ink-soft);
+}
+
+.picker .prompt {
+  margin: 0.25rem 0 0.6rem;
+  color: var(--ink-soft);
+}
+
+.picker .options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.picker .options button {
+  text-align: left;
+}
+
+.picker .confirm p {
+  font-size: var(--step-1);
+  margin: 0.25rem 0 0.75rem;
+}
+
+.picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}

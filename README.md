@@ -40,7 +40,7 @@ npm install
 npm run dev                        # open http://localhost:5173
 ```
 
-The development site passes `/api` requests on to the server on port 8080. So far the browser shows games and their computer players as they play; choosing your own moves comes next.
+The development site passes `/api` requests on to the server on port 8080. On a human's turn, build the move one choice at a time: pick a card, then its targets from the list or by clicking a highlighted region on the map, then confirm.
 
 ## Build and test
 

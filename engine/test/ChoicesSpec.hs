@@ -40,3 +40,7 @@ spec = do
   it "describes followers with the right article" $ do
     aFollower English `shouldBe` "an English follower"
     aFollower Welsh `shouldBe` "a Welsh follower"
+
+  it "words a summon as an instruction" $ do
+    describeStep (ChooseSummon (Just (Moray, English))) `shouldBe` "Summon an English follower from Moray"
+    describeStep (ChooseSummon Nothing) `shouldBe` "No follower is left to summon"
