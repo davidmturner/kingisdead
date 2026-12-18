@@ -4,18 +4,22 @@ import { Log } from './board/Log'
 import { MapView } from './board/MapView'
 import { Players } from './board/Players'
 import { Track } from './board/Track'
+import { actingHuman, needsHandover, viewerFor } from './handover'
 import { usePicker } from './Picker'
 import { ResultPanel } from './ResultPanel'
 
-function useLiveGame(id: string) {
+function useLiveGame(id: string, chooseSeat: (view: GameView) => number | null) {
   const [view, setView] = useState<GameView | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Whose view to load. Changing it loads and watches the game afresh.
+  const seat = view ? chooseSeat(view) : null
   useEffect(() => {
     let stop = () => {}
     let cancelled = false
     const connect = () => {
       stop = watchGame(
         id,
+        seat,
         (v) => {
           setError(null)
           // Ignore a view older than one already shown.
@@ -28,24 +32,42 @@ function useLiveGame(id: string) {
         },
       )
     }
-    getGame(id)
-      .then((v) => !cancelled && setView(v))
+    getGame(id, seat)
+      .then((v) => !cancelled && setView((old) => (old && old.version > v.version ? old : v)))
       .catch((e) => !cancelled && setError(e.message))
     connect()
     return () => {
       cancelled = true
       stop()
     }
-  }, [id])
+  }, [id, seat])
   return { view, setView, error }
 }
 
 export function Game({ id }: { id: string }) {
-  const { view, setView, error } = useLiveGame(id)
+  // The human seat that last took the device and asked to see their cards.
+  const [revealed, setRevealed] = useState<number | null>(null)
+  const { view, setView, error } = useLiveGame(id, (v) => viewerFor(v, revealed))
   if (!view) {
     return <main className="loading">{error ?? 'Loading the game…'}</main>
   }
-  return <Table view={view} onMoved={setView} error={error} />
+  const viewer = viewerFor(view, revealed)
+  // A view loaded for an earlier viewer may still hold their hand: show only
+  // the current viewer's, until the game ends and every hand is shown.
+  const shown: GameView =
+    view.mode === 'advanced' && !view.ended
+      ? { ...view, players: view.players.map((p) => (p.seat === viewer ? p : { ...p, hand: null })) }
+      : view
+  const handover = needsHandover(view, revealed) ? actingHuman(view) : null
+  return (
+    <Table
+      view={shown}
+      onMoved={setView}
+      error={error}
+      handover={handover}
+      onTakeOver={() => setRevealed(handover)}
+    />
+  )
 }
 
 function status(view: GameView): string {
@@ -59,8 +81,17 @@ function status(view: GameView): string {
     : `Seat ${view.toAct + 1}, a computer player, is thinking…`
 }
 
-function Table({ view, onMoved, error }: { view: GameView; onMoved: (v: GameView) => void; error: string | null }) {
-  const picker = usePicker(view, onMoved)
+interface TableProps {
+  view: GameView
+  onMoved: (v: GameView) => void
+  error: string | null
+  /** A seat that must take the device before its cards are shown. */
+  handover: number | null
+  onTakeOver: () => void
+}
+
+function Table({ view, onMoved, error, handover, onTakeOver }: TableProps) {
+  const picker = usePicker(view, onMoved, handover === null)
   return (
     <div className="game">
       <header className="bar">
@@ -80,6 +111,7 @@ function Table({ view, onMoved, error }: { view: GameView; onMoved: (v: GameView
         <MapView view={view} selectable={picker.selectable} onSelect={picker.selectRegion} />
         <aside className="side">
           <ResultPanel view={view} />
+          {handover !== null && <Handover seat={handover} onTakeOver={onTakeOver} />}
           {picker.panel}
           <Track view={view} />
           <Players view={view} />
@@ -87,5 +119,18 @@ function Table({ view, onMoved, error }: { view: GameView; onMoved: (v: GameView
         </aside>
       </div>
     </div>
+  )
+}
+
+/** Asks the players to pass the device on, so cards stay secret. */
+function Handover({ seat, onTakeOver }: { seat: number; onTakeOver: () => void }) {
+  return (
+    <section className="handover" aria-labelledby="handover-heading">
+      <h2 id="handover-heading">Pass the device to Seat {seat + 1}</h2>
+      <p>Their cunning cards are secret. Everyone else should look away while Seat {seat + 1} plays.</p>
+      <button type="button" className="primary" onClick={onTakeOver}>
+        I am Seat {seat + 1}: show my cards
+      </button>
+    </section>
   )
 }

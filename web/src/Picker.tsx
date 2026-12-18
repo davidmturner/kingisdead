@@ -1,12 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { getChoices, makeMove, type Choices, type GameView, type Region, type Step } from './api'
+import { cardTexts, getChoices, makeMove, type Choices, type GameView, type Region, type Step } from './api'
 
 /** The region an option is about, so it can be picked on the map. */
 export function regionOf(step: Step): Region | null {
   switch (step.step) {
     case 'place':
+    case 'return':
     case 'from':
     case 'with':
+    case 'into':
       return step.region
     case 'disc':
     case 'summon':
@@ -46,9 +48,9 @@ export interface PickerState {
  * choice, so only legal moves can be built. A choice with one option is made
  * at once, and shown in the list of choices so far.
  */
-export function usePicker(view: GameView, onMoved: (view: GameView) => void): PickerState {
+export function usePicker(view: GameView, onMoved: (view: GameView) => void, enabled = true): PickerState {
   const seat = view.toAct
-  const myTurn = !view.ended && view.players[seat]?.kind === 'human'
+  const myTurn = enabled && !view.ended && view.players[seat]?.kind === 'human'
 
   // Everything here belongs to one position of the game. Stored state from
   // an earlier position is ignored, so the picker starts again after a move.
@@ -166,6 +168,7 @@ export function usePicker(view: GameView, onMoved: (view: GameView) => void): Pi
             {shown.map((o, i) => (
               <button key={i} type="button" onClick={() => choose(o)}>
                 {o.label}
+                {o.step.step === 'card' && <span className="card-text">{cardTexts[o.step.card]}</span>}
               </button>
             ))}
           </div>

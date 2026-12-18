@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { createGame, kindNames, type PlayerKind } from './api'
+import { createGame, kindNames, type Mode, type PlayerKind } from './api'
 
 const kinds: PlayerKind[] = ['human', 'mcts', 'greedy', 'random']
 
 export function NewGame({ onStarted }: { onStarted: (id: string) => void }) {
   const [players, setPlayers] = useState<PlayerKind[]>(['human', 'mcts', 'mcts'])
+  const [mode, setMode] = useState<Mode>('basic')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -15,7 +16,7 @@ export function NewGame({ onStarted }: { onStarted: (id: string) => void }) {
     setBusy(true)
     setError(null)
     try {
-      const view = await createGame(players)
+      const view = await createGame(players, mode)
       onStarted(view.id)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -57,6 +58,39 @@ export function NewGame({ onStarted }: { onStarted: (id: string) => void }) {
             </button>
           )}
           {players.length === 4 && <p className="hint">With four players, seats 1 and 3 play against seats 2 and 4.</p>}
+        </fieldset>
+        <fieldset>
+          <legend>Which game?</legend>
+          <div className="mode-row">
+            <input
+              type="radio"
+              id="mode-basic"
+              name="mode"
+              value="basic"
+              checked={mode === 'basic'}
+              onChange={() => setMode('basic')}
+            />
+            <label htmlFor="mode-basic">
+              Basic
+              <span className="hint">Everyone holds the same eight cards, in plain sight.</span>
+            </label>
+          </div>
+          <div className="mode-row">
+            <input
+              type="radio"
+              id="mode-advanced"
+              name="mode"
+              value="advanced"
+              checked={mode === 'advanced'}
+              onChange={() => setMode('advanced')}
+            />
+            <label htmlFor="mode-advanced">
+              Advanced
+              <span className="hint">
+                The Support cards are replaced by three secret cunning cards each. For players who know the game.
+              </span>
+            </label>
+          </div>
         </fieldset>
         <button type="submit" className="primary" disabled={busy}>
           {busy ? 'Starting…' : 'Start the game'}

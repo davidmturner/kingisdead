@@ -26,7 +26,7 @@ spec :: Spec
 spec = do
   it "sends the view at once, then again after each move" $ do
     registry <- newRegistry
-    Right tv <- createGame registry (NewGame [Human, Human] (Just 3))
+    Right tv <- createGame registry (NewGame [Human, Human] Basic (Just 3))
     key <- gameId <$> readTVarIO tv
     testWithApplication (pure (application (Config 0 Nothing) registry)) $ \port ->
       WS.runClient "127.0.0.1" port ("/api/games/" <> Text.unpack key <> "/live?seat=0") $ \conn -> do

@@ -41,15 +41,25 @@ instance FromJSON PlayerKind where
 -- | A request for a new game. Seats are in turn order; the first starts.
 data NewGame = NewGame
   { ngPlayers :: [PlayerKind]
+  , ngMode :: Mode
   , ngSeed :: Maybe Int
   }
   deriving (Eq, Show)
 
 instance FromJSON NewGame where
   parseJSON = withObject "new game" $ \o -> do
-    mode <- o .:? "mode" .!= ("basic" :: Text)
-    if mode /= "basic" then fail "only the basic game can be played so far" else pure ()
-    NewGame <$> o .: "players" <*> o .:? "seed"
+    mode' <- o .:? "mode" .!= Basic
+    NewGame <$> o .: "players" <*> pure mode' <*> o .:? "seed"
+
+instance ToJSON Mode where
+  toJSON Basic = "basic"
+  toJSON Advanced = "advanced"
+
+instance FromJSON Mode where
+  parseJSON = withText "mode" $ \t -> case t of
+    "basic" -> pure Basic
+    "advanced" -> pure Advanced
+    _ -> fail "a mode is \"basic\" or \"advanced\""
 
 -- | Choices made so far by a seat, towards one move.
 data StepsRequest = StepsRequest

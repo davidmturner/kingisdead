@@ -83,15 +83,33 @@ apiSpec = with app $ do
     r <- postJSON (path <> "/moves") "{\"seat\":0,\"steps\":[{\"step\":\"pass\"}]}"
     liftIO $ field "version" r `shouldBe` Just (Number 1)
 
+  it "shows a seat its own hand, and no other, in the advanced game" $ do
+    r <- postJSON "/api/games" "{\"players\":[\"human\",\"human\"],\"mode\":\"advanced\",\"seed\":3}"
+    liftIO $ field "mode" r `shouldBe` Just (String "advanced")
+    path <- case field "id" r of
+      Just (String key) -> pure ("/api/games/" <> encodeUtf8 key)
+      _ -> error "no game id"
+    seen <- get (path <> "?seat=0")
+    liftIO $ fmap (map handShown) (players seen) `shouldBe` Just [True, False]
+    spectator <- get path
+    liftIO $ fmap (map handShown) (players spectator) `shouldBe` Just [False, False]
+
   it "answers errors in JSON" $ do
     get "/api/games/nope" `shouldRespondWith` jsonError 404
     get "/nowhere" `shouldRespondWith` jsonError 404
     postJSON "/api/games" "{\"players\":[\"human\"]}" `shouldRespondWith` jsonError 400
-    postJSON "/api/games" "{\"players\":[\"human\",\"human\"],\"mode\":\"advanced\"}" `shouldRespondWith` jsonError 400
+    postJSON "/api/games" "{\"players\":[\"human\",\"human\"],\"mode\":\"expert\"}" `shouldRespondWith` jsonError 400
     postJSON "/api/games" "not json" `shouldRespondWith` jsonError 400
   where
     size (Array a) = length a
     size _ = 0
+    players resp = case field "players" resp of
+      Just (Array ps) -> Just (foldr (:) [] ps)
+      _ -> Nothing
+    handShown (Object p) = case KeyMap.lookup "hand" p of
+      Just (Array _) -> True
+      _ -> False
+    handShown _ = False
 
 webSpec :: Spec
 webSpec = around withWebDir $ do
