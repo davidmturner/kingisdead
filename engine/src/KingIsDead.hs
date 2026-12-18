@@ -10,6 +10,7 @@ module KingIsDead
   , module KingIsDead.Score
   , module KingIsDead.Effects
   , module KingIsDead.Explain
+  , module KingIsDead.Hidden
   , module KingIsDead.Moves
   , module KingIsDead.Apply
   , module KingIsDead.Choices
@@ -32,6 +33,7 @@ import KingIsDead.Choices
 import KingIsDead.Describe
 import KingIsDead.Effects
 import KingIsDead.Explain
+import KingIsDead.Hidden
 import KingIsDead.Moves
 
 import KingIsDead.Board

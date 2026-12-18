@@ -4,6 +4,12 @@
 -- search tree works. Each seat scores results from its own point of view
 -- (max-n), which suits three and four players as well as two.
 --
+-- In the advanced game other players' cunning cards are secret. The search
+-- runs on a random redeal of the cards the player has not seen
+-- ("KingIsDead.Hidden"), with a fresh redeal for every move. It can search
+-- several redeals and add up the results, but in tests one deep search beat
+-- several shallow ones.
+--
 -- The search looks only at the best few moves of each position, as the
 -- evaluator ranks them, plus passing: an opening position has thousands of
 -- legal moves. From a new position it plays a short stretch of random moves,
@@ -22,6 +28,7 @@ import KingIsDead.AI.Evaluate (evaluate)
 import KingIsDead.AI.Random (randomMove)
 import KingIsDead.Apply (applyLegal)
 import KingIsDead.Effects (applyEffect)
+import KingIsDead.Hidden (redeal)
 import KingIsDead.Moves
 import KingIsDead.Score (GameResult (..), score)
 import KingIsDead.Types
@@ -38,11 +45,14 @@ data MctsConfig = MctsConfig
   -- ^ How much to favour moves tried less often.
   , mctsTemperature :: Double
   -- ^ How sharply evaluator scores turn into expected wins.
+  , mctsWorlds :: Int
+  -- ^ In the advanced game, how many redeals of the unseen cards to search.
+  -- The walks are shared out between them. One was strongest in tests.
   }
   deriving (Eq, Show)
 
 defaultMcts :: MctsConfig
-defaultMcts = MctsConfig {mctsIterations = 150, mctsCandidates = 8, mctsPlayout = 6, mctsExplore = 0.7, mctsTemperature = 1.0}
+defaultMcts = MctsConfig {mctsIterations = 150, mctsCandidates = 8, mctsPlayout = 6, mctsExplore = 0.7, mctsTemperature = 1.0, mctsWorlds = 1}
 
 -- | A node of the search tree. Rewards are kept for every seat, so each
 -- seat can pick its own best move.
@@ -56,20 +66,27 @@ data Node = Node
 emptyNode :: Node
 emptyNode = Node 0 Map.empty Nothing
 
--- | The move the search likes best: the one it tried most often. Returns
--- 'Nothing' once the game has ended.
+-- | The move the search likes best: the one it tried most often, over every
+-- redeal. Returns 'Nothing' once the game has ended.
 mctsMove :: RandomGen g => MctsConfig -> GameState -> g -> Maybe (Move, g)
 mctsMove cfg g gen0
   | Just _ <- ended g = Nothing
-  | [m] <- candidateMoves cfg g = Just (m, gen0)
+  | [Pass] <- legalMoves g = Just (Pass, gen0)
   | otherwise =
-      let (root, gen) = go (mctsIterations cfg) (emptyNode {children = Just (fresh cfg g)}) gen0
-       in case maybe [] id (children root) of
-            [] -> Nothing
-            cs -> Just (fst (maximumBy (comparing (visits . snd)) cs), gen)
+      let (tallies, gen) = foldl searchWorld ([], gen0) [1 .. worlds]
+          totals = Map.fromListWith (+) tallies
+       in if Map.null totals
+            then Nothing
+            else Just (fst (maximumBy (comparing snd) (Map.toList totals)), gen)
   where
-    go 0 node gen = (node, gen)
-    go n node gen = let (node', _, gen') = walk cfg g node gen in go (n - 1) node' gen'
+    worlds = if mode g == Basic then 1 else max 1 (mctsWorlds cfg)
+    walks = max 1 (mctsIterations cfg `div` worlds)
+    searchWorld (acc, gen) _ =
+      let (w, gen') = redeal (toAct g) g gen
+          (root, gen'') = go w walks (emptyNode {children = Just (fresh cfg w)}) gen'
+       in (acc <> [(m, visits n) | (m, n) <- maybe [] id (children root)], gen'')
+    go _ 0 node gen = (node, gen)
+    go w n node gen = let (node', _, gen') = walk cfg w node gen in go w (n - 1) node' gen'
 
 fresh :: MctsConfig -> GameState -> [(Move, Node)]
 fresh cfg g = [(m, emptyNode) | m <- candidateMoves cfg g]
