@@ -10,6 +10,7 @@ This is a fan project for personal play. It is not affiliated with or endorsed b
 - `docs/architecture-plan.html` — the architecture and delivery plan.
 - `engine/` — the rules engine, a pure Haskell library, and the terminal client.
 - `server/` — the game server: an HTTP API with live updates over WebSockets. See `docs/api.md`.
+- `web/` — the web interface: React and TypeScript, built with Vite.
 
 ## Play in the terminal
 
@@ -29,7 +30,17 @@ Seats are listed in turn order, and each is `human`, `random` or `greedy`. Add `
 cabal run kingisdead-server        # listens on port 8080; set PORT to change it
 ```
 
-The web interface that uses it comes in the next phase. Until then, `docs/api.md` describes the API.
+## Play in the browser
+
+Needs Node 24. Run the game server as above, then in another terminal:
+
+```bash
+cd web
+npm install
+npm run dev                        # open http://localhost:5173
+```
+
+The development site passes `/api` requests on to the server on port 8080. So far the browser shows games and their computer players as they play; choosing your own moves comes next.
 
 ## Build and test
 
