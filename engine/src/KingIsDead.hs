@@ -9,6 +9,7 @@ module KingIsDead
   , module KingIsDead.Struggle
   , module KingIsDead.Score
   , module KingIsDead.Effects
+  , module KingIsDead.Explain
   , module KingIsDead.Moves
   , module KingIsDead.Apply
   , module KingIsDead.Choices
@@ -28,6 +29,7 @@ import KingIsDead.Apply
 import KingIsDead.Choices
 import KingIsDead.Describe
 import KingIsDead.Effects
+import KingIsDead.Explain
 import KingIsDead.Moves
 
 import KingIsDead.Board

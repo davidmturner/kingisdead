@@ -23,6 +23,7 @@ viewFor viewer game =
     , "toAct" .= toAct g
     , "ended" .= ended g
     , "result" .= fmap result (score g)
+    , "explanation" .= explainResult g
     , "players" .= [player s kind | (s, kind) <- zip (seats (numPlayers g)) (gamePlayers game)]
     , "regions" .= [region r rs | (r, rs) <- Map.toAscList (regions g)]
     , "track" .= [space i c | (i, c) <- Map.toAscList (track g)]

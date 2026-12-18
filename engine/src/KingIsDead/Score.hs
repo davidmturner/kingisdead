@@ -4,6 +4,7 @@ module KingIsDead.Score
   , GameResult (..)
   , score
   , teams
+  , lastPlayed
   ) where
 
 import Data.Function (on)

@@ -24,6 +24,7 @@ library
                     KingIsDead.Choices
                     KingIsDead.Describe
                     KingIsDead.Effects
+                    KingIsDead.Explain
                     KingIsDead.Moves
                     KingIsDead.Score
                     KingIsDead.Setup
@@ -54,6 +55,7 @@ test-suite spec
                     BoardSpec
                     ChoicesSpec
                     DescribeSpec
+                    ExplainSpec
                     Fixtures
                     PlacementSpec
                     ScoreSpec

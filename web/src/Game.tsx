@@ -5,6 +5,7 @@ import { MapView } from './board/MapView'
 import { Players } from './board/Players'
 import { Track } from './board/Track'
 import { usePicker } from './Picker'
+import { ResultPanel } from './ResultPanel'
 
 function useLiveGame(id: string) {
   const [view, setView] = useState<GameView | null>(null)
@@ -78,6 +79,7 @@ function Table({ view, onMoved, error }: { view: GameView; onMoved: (v: GameView
       <div className="table">
         <MapView view={view} selectable={picker.selectable} onSelect={picker.selectRegion} />
         <aside className="side">
+          <ResultPanel view={view} />
           {picker.panel}
           <Track view={view} />
           <Players view={view} />
