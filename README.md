@@ -24,23 +24,22 @@ cabal run kingisdead -- tournament greedy random --games 200
 
 Seats are listed in turn order, and each is `human`, `random` or `greedy`. Add `--seed N` to replay a particular game. Only the basic game can be played so far.
 
-## Run the game server
-
-```bash
-cabal run kingisdead-server        # listens on port 8080; set PORT to change it
-```
-
 ## Play in the browser
 
-Needs Node 24. Run the game server as above, then in another terminal:
+Needs Node 24 as well as the Haskell tools below. From the repository root:
 
 ```bash
-cd web
-npm install
-npm run dev                        # open http://localhost:5173
+(cd web && npm install && npm run build)
+cabal run kingisdead-server        # then open http://localhost:8080
 ```
 
-The development site passes `/api` requests on to the server on port 8080. On a human's turn, build the move one choice at a time: pick a card, then its targets from the list or by clicking a highlighted region on the map, then confirm.
+The server serves the built interface from `web/dist` (set `WEB_DIR` to use another folder) and listens on port 8080 (set `PORT` to change it). Computer players wait 600 ms before each move so you can follow them; set `COMPUTER_DELAY_MS` to change that. `docs/api.md` describes the server's API.
+
+On a human's turn, build the move one choice at a time: pick a card, then its targets from the list or by clicking a highlighted region on the map, then confirm.
+
+### Working on the interface
+
+Run the server as above, then `npm run dev` in `web/` and open http://localhost:5173. The development site reloads as you edit and passes `/api` requests on to the server.
 
 ## Build and test
 

@@ -12,9 +12,16 @@ import Network.Wai (Application)
 import Network.Wai.Test (SResponse (..))
 import Test.Hspec
 import Test.Hspec.Wai
+import Test.Hspec.Wai.Internal (runWaiSession)
+import System.FilePath ((</>))
+import System.IO.Temp (withSystemTempDirectory)
 
 app :: IO Application
-app = application (Config 0) <$> newRegistry
+app = application (Config 0 Nothing) <$> newRegistry
+
+-- | The server with a built web interface to serve.
+appWithWeb :: FilePath -> IO Application
+appWithWeb dir = application (Config 0 (Just dir)) <$> newRegistry
 
 postJSON :: ByteString -> Lazy.ByteString -> WaiSession st SResponse
 postJSON path = request methodPost path [("Content-Type", "application/json")]
@@ -40,7 +47,12 @@ jsonError :: Integer -> ResponseMatcher
 jsonError status = (fromInteger status) {matchHeaders = ["Content-Type" <:> "application/json"]}
 
 spec :: Spec
-spec = with app $ do
+spec = do
+  describe "with a web interface" webSpec
+  apiSpec
+
+apiSpec :: Spec
+apiSpec = with app $ do
   it "creates a game and shows its board" $ do
     r <- postJSON "/api/games" twoHumans
     liftIO $ statusCode (simpleStatus r) `shouldBe` 201
@@ -80,3 +92,15 @@ spec = with app $ do
   where
     size (Array a) = length a
     size _ = 0
+
+webSpec :: Spec
+webSpec = around withWebDir $ do
+  it "serves the web interface at /, alongside the API" $ \dir -> do
+    app' <- appWithWeb dir
+    flip runWaiSession app' $ do
+      get "/" `shouldRespondWith` "<p>board</p>" {matchStatus = 200}
+      get "/api/games/nope" `shouldRespondWith` jsonError 404
+  where
+    withWebDir action = withSystemTempDirectory "web" $ \dir -> do
+      writeFile (dir </> "index.html") "<p>board</p>"
+      action dir
