@@ -1,0 +1,28 @@
+-- | Terminal client: play The King Is Dead, or run computer-player
+-- tournaments.
+module Main (main) where
+
+import Tournament (runTournament)
+import Play (runPlay)
+import System.Environment (getArgs)
+import System.Exit (exitFailure)
+import System.IO (hPutStrLn, stderr)
+
+usage :: String
+usage =
+  unlines
+    [ "Usage:"
+    , "  kingisdead play SEAT SEAT [SEAT [SEAT]] [--seed N]"
+    , "  kingisdead tournament BOT BOT [BOT [BOT]] [--games N] [--seed N]"
+    , ""
+    , "SEAT is human, random or greedy. BOT is random or greedy."
+    , "Seats are listed in turn order; the first seat starts."
+    ]
+
+main :: IO ()
+main = do
+  args <- getArgs
+  case args of
+    ("play" : rest) -> runPlay rest
+    ("tournament" : rest) -> runTournament rest
+    _ -> hPutStrLn stderr usage >> exitFailure

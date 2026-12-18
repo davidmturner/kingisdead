@@ -21,6 +21,8 @@ library
                     KingIsDead.AI.Random
                     KingIsDead.Apply
                     KingIsDead.Board
+                    KingIsDead.Choices
+                    KingIsDead.Describe
                     KingIsDead.Effects
                     KingIsDead.Moves
                     KingIsDead.Score
@@ -30,6 +32,19 @@ library
   build-depends:    containers >=0.7 && <0.9
                   , random >=1.2 && <1.4
 
+executable kingisdead
+  import:           shared
+  hs-source-dirs:   app
+  main-is:          Main.hs
+  other-modules:    Options
+                    Play
+                    Tournament
+  ghc-options:      -O2 -rtsopts
+  build-depends:    kingisdead
+                  , containers
+                  , random
+                  , time >=1.12 && <1.15
+
 test-suite spec
   import:           shared
   type:             exitcode-stdio-1.0
@@ -37,6 +52,7 @@ test-suite spec
   main-is:          Spec.hs
   other-modules:    AISpec
                     BoardSpec
+                    ChoicesSpec
                     Fixtures
                     PlacementSpec
                     ScoreSpec

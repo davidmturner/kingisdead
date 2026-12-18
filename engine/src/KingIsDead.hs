@@ -11,6 +11,8 @@ module KingIsDead
   , module KingIsDead.Effects
   , module KingIsDead.Moves
   , module KingIsDead.Apply
+  , module KingIsDead.Choices
+  , module KingIsDead.Describe
   , module KingIsDead.AI.Bot
   , module KingIsDead.AI.Evaluate
   , module KingIsDead.AI.Greedy
@@ -23,6 +25,8 @@ import KingIsDead.AI.Greedy
 import KingIsDead.AI.Random
 
 import KingIsDead.Apply
+import KingIsDead.Choices
+import KingIsDead.Describe
 import KingIsDead.Effects
 import KingIsDead.Moves
 

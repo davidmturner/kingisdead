@@ -1,0 +1,76 @@
+-- | Building a move one choice at a time, for human players. The choices
+-- come from 'legalMoves', so a player can only ever build a legal move.
+module KingIsDead.Choices
+  ( Step (..)
+  , moveSteps
+  , nextChoices
+  , completeMove
+  , describeStep
+  ) where
+
+import Data.List (isPrefixOf, nub, sortOn)
+import KingIsDead.Describe
+import KingIsDead.Moves (legalMoves)
+import KingIsDead.Types
+
+-- | One choice within a move.
+data Step
+  = ChoosePass
+  | ChooseCard Card
+  | ChooseNoEffect
+  | ChoosePlace Faction Region
+  | ChooseSpaces Slot Slot
+  | ChooseDisc (Maybe Region)
+  | ChooseFrom Region [Faction]
+  | ChooseWith Region [Faction]
+  | ChooseSummon Summon
+  deriving (Eq, Ord, Show)
+
+-- | The choices that make up a move, in the order a player makes them.
+moveSteps :: Move -> [Step]
+moveSteps Pass = [ChoosePass]
+moveSteps (Play c e s) = ChooseCard c : effectSteps e <> [ChooseSummon s]
+  where
+    effectSteps eff = case eff of
+      NoEffect -> [ChooseNoEffect]
+      PlaceFollowers ps -> [ChoosePlace f r | (r, f) <- sortOn snd ps]
+      SwapRegionCards a b d -> [ChooseSpaces a b, ChooseDisc d]
+      SwapFollowers (a, fa) (b, fb) -> [ChooseFrom a fa, ChooseWith b fb]
+
+-- | The options for the next choice, given the choices made so far. Empty
+-- when the choices already make a complete move.
+nextChoices :: GameState -> [Step] -> [Step]
+nextChoices g path =
+  nub
+    [ next
+    | m <- legalMoves g
+    , let steps = moveSteps m
+    , path `isPrefixOf` steps
+    , next : _ <- [drop (length path) steps]
+    ]
+
+-- | The move these choices make, if they make a complete legal move.
+completeMove :: GameState -> [Step] -> Maybe Move
+completeMove g path = case [m | m <- legalMoves g, moveSteps m == path] of
+  [m] -> Just m
+  _ -> Nothing
+
+describeStep :: Step -> String
+describeStep s = case s of
+  ChoosePass -> "Pass"
+  ChooseCard c -> "Play " <> cardName c
+  ChooseNoEffect -> "No effect is possible"
+  ChoosePlace f r -> "Place " <> aFollower f <> " in " <> show r
+  ChooseSpaces a b -> "Swap the region cards in spaces " <> show a <> " and " <> show b
+  ChooseDisc Nothing -> "No negotiation disc left to place"
+  ChooseDisc (Just r) -> "Put the negotiation disc on " <> show r
+  ChooseFrom r fs -> "Move " <> followers' fs <> " out of " <> show r
+  ChooseWith r fs -> "in exchange for " <> followers' fs <> " from " <> show r
+  ChooseSummon sm -> capitalise (describeSummon sm)
+  where
+    followers' fs = unwords' (map aFollower fs)
+    unwords' [] = "nothing"
+    unwords' [x] = x
+    unwords' xs = foldr1 (\a b -> a <> " and " <> b) xs
+    capitalise (c : cs) = toEnum (fromEnum c - 32) : cs
+    capitalise [] = []
