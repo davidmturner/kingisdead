@@ -20,7 +20,9 @@ import KingIsDead.Server.Game
 import KingIsDead.Server.Live (liveApp)
 import KingIsDead.Server.View
 import KingIsDead.Server.Wire
-import Network.HTTP.Types (hContentType)
+import Network.HTTP.Types (hContentType, status404)
+import Network.Wai (responseLBS)
+import Network.Wai.Application.Static (defaultFileServerSettings)
 import Network.Wai.Handler.WebSockets (websocketsOr)
 import Network.WebSockets (defaultConnectionOptions)
 import Servant
@@ -33,10 +35,13 @@ type Api =
            :<|> Capture "game" Text :> "choices" :> ReqBody '[JSON] StepsRequest :> Post '[JSON] ChoicesResponse
            :<|> Capture "game" Text :> "moves" :> ReqBody '[JSON] StepsRequest :> Post '[JSON] Value
        )
+    :<|> Raw
 
-newtype Config = Config
+data Config = Config
   { computerDelay :: Int
   -- ^ Microseconds a computer player waits before moving.
+  , webDir :: Maybe FilePath
+  -- ^ The built web interface, served at /, if there is one.
   }
 
 -- | The whole server: the HTTP API, and live updates over WebSockets.
@@ -51,12 +56,18 @@ formatters =
   defaultErrorFormatters
     { bodyParserErrorFormatter = \_ _ message -> jsonError err400 (BadRequest (Text.pack message))
     , urlParseErrorFormatter = \_ _ message -> jsonError err400 (BadRequest (Text.pack message))
-    , notFoundErrorFormatter = \_ -> jsonError err404 (BadRequest "There is nothing at that address.")
     }
 
 server :: Config -> Registry -> Server Api
-server config registry = create :<|> view :<|> choices :<|> move
+server config registry = (create :<|> view :<|> choices :<|> move) :<|> web
   where
+    web = case webDir config of
+      -- File-server settings serve index.html at / and revalidate files
+      -- with ETags, so a rebuilt interface is picked up.
+      Just dir -> serveDirectoryWith (defaultFileServerSettings dir)
+      Nothing -> Tagged $ \_ send ->
+        send (responseLBS status404 [(hContentType, "application/json")] (encode (BadRequest "There is nothing at that address.")))
+
     create ng = do
       result <- liftIO (createGame registry ng)
       tv <- either (failWith err400) pure result

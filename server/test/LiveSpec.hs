@@ -28,7 +28,7 @@ spec = do
     registry <- newRegistry
     Right tv <- createGame registry (NewGame [Human, Human] (Just 3))
     key <- gameId <$> readTVarIO tv
-    testWithApplication (pure (application (Config 0) registry)) $ \port ->
+    testWithApplication (pure (application (Config 0 Nothing) registry)) $ \port ->
       WS.runClient "127.0.0.1" port ("/api/games/" <> Text.unpack key <> "/live?seat=0") $ \conn -> do
         first <- receiveView conn
         (first >>= versionOf) `shouldBe` Just (Number 0)
@@ -39,6 +39,6 @@ spec = do
 
   it "refuses live updates for a game that does not exist" $ do
     registry <- newRegistry
-    testWithApplication (pure (application (Config 0) registry)) $ \port ->
+    testWithApplication (pure (application (Config 0 Nothing) registry)) $ \port ->
       WS.runClient "127.0.0.1" port "/api/games/nope/live" (\_ -> pure ())
         `shouldThrow` anyException

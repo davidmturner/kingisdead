@@ -1,6 +1,6 @@
 # Game server API
 
-The server keeps games in memory. A restart loses them. Every request and response body is JSON.
+The server also serves the built web interface at `/`, when it finds one (see the README). It keeps games in memory. A restart loses them. Every request and response body is JSON.
 
 Seats are numbered from 0 in turn order, and seat 0 starts. Factions, regions and cards use the engine's names: `Scots`, `Welsh`, `English`; `Moray`, `Strathclyde` and so on; `ScottishSupport`, `Assemble` and so on.
 
