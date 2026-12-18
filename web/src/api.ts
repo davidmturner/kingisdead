@@ -70,6 +70,8 @@ export interface GameView {
   toAct: number
   ended: 'invasion' | 'coronation' | null
   result: Result | null
+  /** How the winner was decided, step by step. Empty until the game ends. */
+  explanation: string[]
   players: Player[]
   regions: RegionView[]
   track: Space[]

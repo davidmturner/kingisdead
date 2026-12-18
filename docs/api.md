@@ -36,6 +36,7 @@ The response is `201 Created` with a view of the game (see below). Computer seat
   "toAct": 1,
   "ended": null,                 // or "invasion" / "coronation"
   "result": null,                // at the end: { "ending", "factionRanking": [["Welsh"], ["Scots"], ["English"]], "winners": [2] }
+  "explanation": [],             // at the end: how the winner was decided, as sentences
   "players": [
     { "seat": 0, "kind": "human",
       "court": { "Scots": 1, "Welsh": 0, "English": 2 },

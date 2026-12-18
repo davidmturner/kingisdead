@@ -99,14 +99,5 @@ finish :: GameState -> IO ()
 finish g = do
   putStrLn ""
   putStr (describeBoard g)
-  case score g of
-    Nothing -> pure ()
-    Just result -> do
-      case resultRanking result of
-        [] -> pure ()
-        tiers ->
-          putStrLn
-            ( "Faction power, strongest first: "
-                <> intercalate "; " [intercalate " and " (map factionName t) | t <- tiers]
-            )
-      putStrLn ("Winner: " <> unwords ["Seat " <> show (s + 1) | Seat s <- resultWinners result])
+  putStrLn ""
+  mapM_ putStrLn (explainResult g)
