@@ -56,19 +56,13 @@ loop players gen g = case ended g of
     let g' = applyLegal move g
     putStrLn ("Seat " <> show (s + 1) <> " " <> describeMove move <> ".")
     -- Show the outcome of any power struggle the move triggered.
-    case (contestedRegion g, contestedRegion g') of
-      (Just r, after) | after /= Just r -> do
-        let holder' = maybe Open holder (Map.lookup r (regions g'))
-        putStrLn ("Power struggle in " <> show r <> ": " <> describeHolder holder' <> ".")
+    case describeConsequences g g' of
+      [] -> pure ()
+      lines' -> do
+        mapM_ putStrLn lines'
         putStrLn ""
         putStr (describeBoard g')
-      _ -> pure ()
     loop players gen' g'
-
-describeHolder :: Holder -> String
-describeHolder Open = "still open"
-describeHolder Unstable = "unstable"
-describeHolder (Controlled f) = factionName f <> " control"
 
 -- | Ask a human for a move, one choice at a time.
 askMove :: GameState -> IO Move
@@ -108,7 +102,6 @@ finish g = do
   case score g of
     Nothing -> pure ()
     Just result -> do
-      putStrLn ("The game ends with " <> (if resultEnding result == Invasion then "a French invasion." else "a coronation."))
       case resultRanking result of
         [] -> pure ()
         tiers ->

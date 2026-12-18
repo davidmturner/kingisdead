@@ -53,6 +53,7 @@ test-suite spec
   other-modules:    AISpec
                     BoardSpec
                     ChoicesSpec
+                    DescribeSpec
                     Fixtures
                     PlacementSpec
                     ScoreSpec
