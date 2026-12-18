@@ -15,6 +15,10 @@ library
   import:           shared
   hs-source-dirs:   src
   exposed-modules:  KingIsDead
+                    KingIsDead.AI.Bot
+                    KingIsDead.AI.Evaluate
+                    KingIsDead.AI.Greedy
+                    KingIsDead.AI.Random
                     KingIsDead.Apply
                     KingIsDead.Board
                     KingIsDead.Effects
@@ -31,7 +35,8 @@ test-suite spec
   type:             exitcode-stdio-1.0
   hs-source-dirs:   test
   main-is:          Spec.hs
-  other-modules:    BoardSpec
+  other-modules:    AISpec
+                    BoardSpec
                     Fixtures
                     PlacementSpec
                     ScoreSpec

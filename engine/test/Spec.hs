@@ -1,5 +1,6 @@
 module Main (main) where
 
+import AISpec qualified
 import BoardSpec qualified
 import PlacementSpec qualified
 import ScoreSpec qualified
@@ -18,3 +19,4 @@ main = hspec $ do
   describe "Turns" TurnSpec.spec
   describe "Placement cards" PlacementSpec.spec
   describe "Swap cards" SwapSpec.spec
+  describe "Computer players" AISpec.spec

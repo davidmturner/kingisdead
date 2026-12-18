@@ -11,7 +11,16 @@ module KingIsDead
   , module KingIsDead.Effects
   , module KingIsDead.Moves
   , module KingIsDead.Apply
+  , module KingIsDead.AI.Bot
+  , module KingIsDead.AI.Evaluate
+  , module KingIsDead.AI.Greedy
+  , module KingIsDead.AI.Random
   ) where
+
+import KingIsDead.AI.Bot
+import KingIsDead.AI.Evaluate
+import KingIsDead.AI.Greedy
+import KingIsDead.AI.Random
 
 import KingIsDead.Apply
 import KingIsDead.Effects
