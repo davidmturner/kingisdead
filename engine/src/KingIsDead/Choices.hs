@@ -66,11 +66,10 @@ describeStep s = case s of
   ChooseDisc (Just r) -> "Put the negotiation disc on " <> show r
   ChooseFrom r fs -> "Move " <> followers' fs <> " out of " <> show r
   ChooseWith r fs -> "in exchange for " <> followers' fs <> " from " <> show r
-  ChooseSummon sm -> capitalise (describeSummon sm)
+  ChooseSummon Nothing -> "No follower is left to summon"
+  ChooseSummon (Just (r, f)) -> "Summon " <> aFollower f <> " from " <> show r
   where
     followers' fs = unwords' (map aFollower fs)
     unwords' [] = "nothing"
     unwords' [x] = x
     unwords' xs = foldr1 (\a b -> a <> " and " <> b) xs
-    capitalise (c : cs) = toEnum (fromEnum c - 32) : cs
-    capitalise [] = []
