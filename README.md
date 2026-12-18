@@ -16,13 +16,19 @@ This is a fan project for personal play. It is not affiliated with or endorsed b
 
 ```bash
 cd engine
-cabal run kingisdead -- play human greedy            # you against the greedy computer player
-cabal run kingisdead -- play human random greedy     # three players
-cabal run kingisdead -- play greedy greedy           # watch two computer players
-cabal run kingisdead -- tournament greedy random --games 200
+cabal run kingisdead -- play human mcts              # you against the strongest computer player
+cabal run kingisdead -- play human greedy mcts       # three players
+cabal run kingisdead -- play mcts greedy             # watch two computer players
+cabal run kingisdead -- tournament mcts greedy --games 100
 ```
 
-Seats are listed in turn order, and each is `human`, `random` or `greedy`. Add `--seed N` to replay a particular game. Only the basic game can be played so far.
+Seats are listed in turn order. Each is `human` or a computer player:
+
+- `mcts` searches ahead with Monte Carlo tree search. It is the strongest, and takes about a third of a second a move.
+- `greedy` picks the move that looks best one step ahead. It is quick.
+- `random` picks any legal move.
+
+Add `--seed N` to replay a particular game. Tournaments rotate who starts, and run games in parallel on every core. Only the basic game can be played so far.
 
 ## Play in the browser
 
@@ -43,7 +49,13 @@ Run the server as above, then `npm run dev` in `web/` and open http://localhost:
 
 ## Build and test
 
-Needs GHC 9.12 and cabal 3.14 (for example from [GHCup](https://www.haskell.org/ghcup/)). Run these from the repository root.
+Needs GHC 9.12 and cabal 3.14, for example from [GHCup](https://www.haskell.org/ghcup/). GHCup installs them in `~/.ghcup/bin`; if `cabal` is not found, add that folder to your path, for example in `~/.zshrc`:
+
+```bash
+export PATH="$HOME/.ghcup/bin:$PATH"
+```
+
+Run these from the repository root.
 
 ```bash
 cabal build all

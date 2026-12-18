@@ -1,7 +1,8 @@
 -- | A quick estimate of how good a position is for one seat. Used by the
 -- greedy player, and later as the playout policy for tree search.
 --
--- This is a heuristic, not a rule. It will be tuned in phase 6.
+-- This is a heuristic, not a rule. The tree-search player also uses it to
+-- rank moves and to score positions at the end of its playouts.
 module KingIsDead.AI.Evaluate
   ( evaluate
   , invasionRisk

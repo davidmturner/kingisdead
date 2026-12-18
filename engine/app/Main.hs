@@ -15,7 +15,7 @@ usage =
     , "  kingisdead play SEAT SEAT [SEAT [SEAT]] [--seed N]"
     , "  kingisdead tournament BOT BOT [BOT [BOT]] [--games N] [--seed N]"
     , ""
-    , "SEAT is human, random or greedy. BOT is random or greedy."
+    , "SEAT is human, random, greedy or mcts. BOT is random, greedy or mcts."
     , "Seats are listed in turn order; the first seat starts."
     ]
 

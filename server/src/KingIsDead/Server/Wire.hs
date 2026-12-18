@@ -28,13 +28,15 @@ instance ToJSON PlayerKind where
   toJSON Human = "human"
   toJSON (Computer RandomBot) = "random"
   toJSON (Computer GreedyBot) = "greedy"
+  toJSON (Computer MctsBot) = "mcts"
 
 instance FromJSON PlayerKind where
   parseJSON = withText "player" $ \t -> case t of
     "human" -> pure Human
     "random" -> pure (Computer RandomBot)
     "greedy" -> pure (Computer GreedyBot)
-    _ -> fail "a player is \"human\", \"random\" or \"greedy\""
+    "mcts" -> pure (Computer MctsBot)
+    _ -> fail "a player is \"human\", \"random\", \"greedy\" or \"mcts\""
 
 -- | A request for a new game. Seats are in turn order; the first starts.
 data NewGame = NewGame

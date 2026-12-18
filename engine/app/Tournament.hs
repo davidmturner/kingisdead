@@ -16,6 +16,7 @@ parseBot :: String -> Maybe Bot
 parseBot s = case map toLower s of
   "random" -> Just RandomBot
   "greedy" -> Just GreedyBot
+  "mcts" -> Just MctsBot
   _ -> Nothing
 
 data Tally = Tally
@@ -31,7 +32,7 @@ runTournament args = do
       seed0 = maybe 1 id (flagValue "--seed" args) :: Int
   bots <- case traverse parseBot names of
     Just bs | length bs >= 2 && length bs <= 4 -> pure bs
-    _ -> hPutStrLn stderr "Give 2 to 4 bots: random or greedy." >> exitFailure
+    _ -> hPutStrLn stderr "Give 2 to 4 bots: random, greedy or mcts." >> exitFailure
   let n = length bots
   start <- getCurrentTime
   -- Each game, the line-up rotates one seat, so every bot starts equally

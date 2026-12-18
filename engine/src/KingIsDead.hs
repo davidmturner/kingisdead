@@ -17,12 +17,14 @@ module KingIsDead
   , module KingIsDead.AI.Bot
   , module KingIsDead.AI.Evaluate
   , module KingIsDead.AI.Greedy
+  , module KingIsDead.AI.Mcts
   , module KingIsDead.AI.Random
   ) where
 
 import KingIsDead.AI.Bot
 import KingIsDead.AI.Evaluate
 import KingIsDead.AI.Greedy
+import KingIsDead.AI.Mcts
 import KingIsDead.AI.Random
 
 import KingIsDead.Apply

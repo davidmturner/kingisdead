@@ -18,6 +18,7 @@ library
                     KingIsDead.AI.Bot
                     KingIsDead.AI.Evaluate
                     KingIsDead.AI.Greedy
+                    KingIsDead.AI.Mcts
                     KingIsDead.AI.Random
                     KingIsDead.Apply
                     KingIsDead.Board
