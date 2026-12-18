@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { getGame, watchGame, type GameView } from './api'
 import { Log } from './board/Log'
 import { MapView } from './board/MapView'
 import { Players } from './board/Players'
 import { Track } from './board/Track'
+import { usePicker } from './Picker'
 
 function useLiveGame(id: string) {
   const [view, setView] = useState<GameView | null>(null)
@@ -38,12 +39,27 @@ function useLiveGame(id: string) {
   return { view, setView, error }
 }
 
-export function Game({ id, picker }: { id: string; picker?: (view: GameView, update: (v: GameView) => void) => ReactNode }) {
+export function Game({ id }: { id: string }) {
   const { view, setView, error } = useLiveGame(id)
   if (!view) {
     return <main className="loading">{error ?? 'Loading the game…'}</main>
   }
-  const acting = view.players[view.toAct]
+  return <Table view={view} onMoved={setView} error={error} />
+}
+
+function status(view: GameView): string {
+  if (view.result) {
+    const ending = view.result.ending === 'invasion' ? 'France invades.' : 'A new ruler is crowned.'
+    const w = view.result.winners
+    return `${ending} ${w.length === 1 ? `Seat ${w[0] + 1} wins` : `Seats ${w.map((s) => s + 1).join(' and ')} share the win`}.`
+  }
+  return view.players[view.toAct].kind === 'human'
+    ? `Seat ${view.toAct + 1} to play.`
+    : `Seat ${view.toAct + 1}, a computer player, is thinking…`
+}
+
+function Table({ view, onMoved, error }: { view: GameView; onMoved: (v: GameView) => void; error: string | null }) {
+  const picker = usePicker(view, onMoved)
   return (
     <div className="game">
       <header className="bar">
@@ -51,11 +67,7 @@ export function Game({ id, picker }: { id: string; picker?: (view: GameView, upd
           The King Is Dead
         </a>
         <p className="status" aria-live="polite">
-          {view.result
-            ? `${view.result.ending === 'invasion' ? 'France invades.' : 'A new ruler is crowned.'} ${view.result.winners.length === 1 ? `Seat ${view.result.winners[0] + 1} wins` : `Seats ${view.result.winners.map((w) => w + 1).join(' and ')} share the win`}.`
-            : acting.kind === 'human'
-              ? `Seat ${view.toAct + 1} to play.`
-              : `Seat ${view.toAct + 1}, a computer player, is thinking…`}
+          {status(view)}
         </p>
         {error && (
           <p className="error" role="alert">
@@ -64,10 +76,10 @@ export function Game({ id, picker }: { id: string; picker?: (view: GameView, upd
         )}
       </header>
       <div className="table">
-        <MapView view={view} />
+        <MapView view={view} selectable={picker.selectable} onSelect={picker.selectRegion} />
         <aside className="side">
+          {picker.panel}
           <Track view={view} />
-          {picker?.(view, setView)}
           <Players view={view} />
           <Log view={view} />
         </aside>
