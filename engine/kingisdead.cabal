@@ -26,6 +26,7 @@ library
                     KingIsDead.Describe
                     KingIsDead.Effects
                     KingIsDead.Explain
+                    KingIsDead.Hidden
                     KingIsDead.Moves
                     KingIsDead.Score
                     KingIsDead.Setup
@@ -60,6 +61,7 @@ test-suite spec
                     DescribeSpec
                     ExplainSpec
                     Fixtures
+                    HiddenSpec
                     PlacementSpec
                     ScoreSpec
                     SetupSpec
