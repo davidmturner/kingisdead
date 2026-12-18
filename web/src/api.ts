@@ -29,7 +29,7 @@ export type Holder =
   | { kind: 'unstable' }
   | { kind: 'controlled'; faction: Faction }
 
-export type PlayerKind = 'human' | 'random' | 'greedy'
+export type PlayerKind = 'human' | 'random' | 'greedy' | 'mcts'
 
 export interface Player {
   seat: number
@@ -162,5 +162,6 @@ export const factionNames: Record<Faction, string> = {
 export const kindNames: Record<PlayerKind, string> = {
   human: 'Human',
   random: 'Computer (random)',
-  greedy: 'Computer (greedy)',
+  greedy: 'Computer (quick)',
+  mcts: 'Computer (strong)',
 }

@@ -17,19 +17,21 @@ seatName :: Seat' -> String
 seatName HumanSeat = "human"
 seatName (BotSeat RandomBot) = "random"
 seatName (BotSeat GreedyBot) = "greedy"
+seatName (BotSeat MctsBot) = "mcts"
 
 parseSeat :: String -> Maybe Seat'
 parseSeat s = case map toLower s of
   "human" -> Just HumanSeat
   "random" -> Just (BotSeat RandomBot)
   "greedy" -> Just (BotSeat GreedyBot)
+  "mcts" -> Just (BotSeat MctsBot)
   _ -> Nothing
 
 runPlay :: [String] -> IO ()
 runPlay args = do
   players <- case traverse parseSeat (positional args) of
     Just ps | length ps >= 2 && length ps <= 4 -> pure ps
-    _ -> hPutStrLn stderr "Give 2 to 4 seats: human, random or greedy." >> exitFailure
+    _ -> hPutStrLn stderr "Give 2 to 4 seats: human, random, greedy or mcts." >> exitFailure
   seed <- maybe randomIO pure (flagValue "--seed" args)
   putStrLn ("Game seed " <> show (seed :: Int) <> ". Seats in turn order:")
   mapM_ (\(i, p) -> putStrLn ("  Seat " <> show i <> ": " <> seatName p)) (zip [1 :: Int ..] players)

@@ -11,10 +11,10 @@ There are no accounts yet. Anyone who knows a game's id can make moves for its h
 `POST /api/games`
 
 ```json
-{ "players": ["human", "greedy", "random"], "seed": 42 }
+{ "players": ["human", "mcts", "greedy"], "seed": 42 }
 ```
 
-- `players` gives 2 to 4 seats, each `human`, `random` or `greedy`.
+- `players` gives 2 to 4 seats, each `human` or a computer player: `mcts` (strongest, about a third of a second a move), `greedy` (quick) or `random`.
 - `seed` is optional. The same seed and the same human moves give the same game.
 - `mode` is optional and must be `basic`. The advanced game is not ready yet.
 

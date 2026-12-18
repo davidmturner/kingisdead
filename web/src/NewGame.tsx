@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { createGame, kindNames, type PlayerKind } from './api'
 
-const kinds: PlayerKind[] = ['human', 'greedy', 'random']
+const kinds: PlayerKind[] = ['human', 'mcts', 'greedy', 'random']
 
 export function NewGame({ onStarted }: { onStarted: (id: string) => void }) {
-  const [players, setPlayers] = useState<PlayerKind[]>(['human', 'greedy', 'greedy'])
+  const [players, setPlayers] = useState<PlayerKind[]>(['human', 'mcts', 'mcts'])
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -52,7 +52,7 @@ export function NewGame({ onStarted }: { onStarted: (id: string) => void }) {
             </div>
           ))}
           {players.length < 4 && (
-            <button type="button" className="quiet" onClick={() => setPlayers([...players, 'greedy'])}>
+            <button type="button" className="quiet" onClick={() => setPlayers([...players, 'mcts'])}>
               Add a seat
             </button>
           )}
