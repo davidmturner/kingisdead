@@ -56,7 +56,7 @@ createGame :: Registry -> NewGame -> IO (Either ApiError (TVar Game))
 createGame (Registry games) ng = do
   seed <- maybe randomIO pure (ngSeed ng)
   key <- (\w -> Text.pack (showHex (w :: Word64) "")) <$> randomIO
-  case newGame (SetupOptions (length (ngPlayers ng)) Basic (Seat 0)) (mkStdGen seed) of
+  case newGame (SetupOptions (length (ngPlayers ng)) (ngMode ng) (Seat 0)) (mkStdGen seed) of
     Left (UnsupportedPlayerCount n) -> pure (Left (BadGame ("A game needs 2 to 4 players, not " <> Text.pack (show n) <> ".")))
     Left e -> pure (Left (BadGame (Text.pack (show e))))
     Right g -> do

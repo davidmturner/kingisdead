@@ -11,12 +11,12 @@ There are no accounts yet. Anyone who knows a game's id can make moves for its h
 `POST /api/games`
 
 ```json
-{ "players": ["human", "mcts", "greedy"], "seed": 42 }
+{ "players": ["human", "mcts", "greedy"], "mode": "advanced", "seed": 42 }
 ```
 
 - `players` gives 2 to 4 seats, each `human` or a computer player: `mcts` (strongest, about a third of a second a move), `greedy` (quick) or `random`.
 - `seed` is optional. The same seed and the same human moves give the same game.
-- `mode` is optional and must be `basic`. The advanced game is not ready yet.
+- `mode` is `basic` (the default) or `advanced`. The advanced game deals each player three secret cunning action cards in place of the three Support cards (§3.1 of [the rules](rules.md)).
 
 The response is `201 Created` with a view of the game (see below). Computer seats start playing at once. Each waits a short time before moving, so people can follow the game. Set the wait with `COMPUTER_DELAY_MS` (default 600).
 
@@ -24,7 +24,7 @@ The response is `201 Created` with a view of the game (see below). Computer seat
 
 `GET /api/games/:id?seat=n`
 
-`seat` says who is looking. In the basic game every hand is public, so it changes only the `viewer` field. In the advanced game it will hide the other seats' hands.
+`seat` says who is looking. In the basic game every hand is public, so it changes only the `viewer` field. In the advanced game, every hand but the viewer's is hidden (`hand` is `null`) until the game ends. Without `seat`, every hand is hidden. When the game ends, every hand is shown, so a Plot card can be seen.
 
 ```jsonc
 {
@@ -86,11 +86,14 @@ The kinds of step:
 | `pass` | | Pass |
 | `card` | `card` | Play this card |
 | `noEffect` | | The card can do nothing |
-| `place` | `faction`, `region` | Place one follower (Support, Assemble) |
+| `place` | `faction`, `region` | Place one follower from the supply |
+| `return` | `faction`, `region` | Return one follower from a region to the supply (Ambush, Quell, Suppress, Muster) |
 | `spaces` | `a`, `b` | Swap the region cards in these spaces (Negotiate) |
 | `disc` | `region` or `null` | Put the negotiation disc on this region, or none is left |
-| `from` | `region`, `factions` | Move these followers out of a region (Manoeuvre, Outmanoeuvre) |
+| `copy` | `card` | Copy this card from the top of another player's discard pile (Spy) |
+| `from` | `region`, `factions` | Move these followers out of a region (Manoeuvre, Outmanoeuvre, Influence, Dispute, Edict, March) |
 | `with` | `region`, `factions` | …in exchange for these followers from another region |
+| `into` | `region` | …into this region (March) |
 | `summon` | `region` and `faction`, or both `null` | Summon this follower to your court, or none is left |
 
 ## Make a move
@@ -99,7 +102,7 @@ The kinds of step:
 
 ## Live updates
 
-`WS /api/games/:id/live?seat=n` sends the view at once, then again after every move, including computer moves.
+`WS /api/games/:id/live?seat=n` sends the seat's view at once, then again after every move, including computer moves. `seat` is optional, as for viewing a game.
 
 ## Errors
 

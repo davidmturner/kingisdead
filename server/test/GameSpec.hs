@@ -12,7 +12,7 @@ import Test.Hspec
 newGameOf :: [PlayerKind] -> IO (TVar Game)
 newGameOf players = do
   registry <- newRegistry
-  createGame registry (NewGame players (Just 3)) >>= either (fail . show) pure
+  createGame registry (NewGame players Basic (Just 3)) >>= either (fail . show) pure
 
 -- | Play every seat as a human would: take the first legal move and send
 -- its steps.

@@ -1,13 +1,13 @@
 -- | What one seat sees of a game. In the basic game every hand is public:
--- everyone starts with the same eight cards and plays them face up. Hands
--- other than the viewer's are hidden in the advanced game.
+-- everyone starts with the same eight cards and plays them face up. In the
+-- advanced game, hands other than the viewer's are hidden until the game
+-- ends (§3.1), when every hand is shown, so a Plot can be seen.
 module KingIsDead.Server.View
   ( viewFor
   ) where
 
 import Data.Aeson
 import Data.Map.Strict qualified as Map
-import Data.Text (Text)
 import KingIsDead
 import KingIsDead.Server.Game
 import KingIsDead.Server.Wire ()
@@ -19,7 +19,7 @@ viewFor viewer game =
     , "version" .= gameVersion game
     , "seed" .= gameSeed game
     , "viewer" .= viewer
-    , "mode" .= ("basic" :: Text)
+    , "mode" .= mode g
     , "toAct" .= toAct g
     , "ended" .= ended g
     , "result" .= fmap result (score g)
@@ -33,7 +33,7 @@ viewFor viewer game =
     ]
   where
     g = gameState game
-    showHand s = mode g == Basic || viewer == Just s
+    showHand s = mode g == Basic || viewer == Just s || ended g /= Nothing
     player s kind =
       let hand = Map.findWithDefault [] s (hands g)
        in object

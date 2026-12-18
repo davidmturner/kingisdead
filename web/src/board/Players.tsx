@@ -1,4 +1,4 @@
-import { cardNames, factions, kindNames, type GameView } from '../api'
+import { cardNames, cardTexts, factions, kindNames, type GameView } from '../api'
 
 export function Players({ view }: { view: GameView }) {
   return (
@@ -32,7 +32,7 @@ export function Players({ view }: { view: GameView }) {
                   ? p.hand.length === 0
                     ? 'No cards left'
                     : p.hand.map((c, i) => (
-                        <span key={i} className="card">
+                        <span key={i} className="card" title={cardTexts[c]}>
                           {cardNames[c]}
                         </span>
                       ))

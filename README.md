@@ -31,8 +31,6 @@ Seats are listed in turn order. Each is `human` or a computer player:
 
 Add `--advanced` to play the advanced game, with the cunning action cards (§3.1 and §7 of [the rules](docs/rules.md)). Add `--seed N` to replay a particular game. Tournaments rotate who starts, and run games in parallel on every core.
 
-The browser can only play the basic game so far.
-
 ## Play in the browser
 
 Needs Node 24 as well as the Haskell tools below. From the repository root:
@@ -44,7 +42,9 @@ cabal run kingisdead-server        # then open http://localhost:8080
 
 The server serves the built interface from `web/dist` (set `WEB_DIR` to use another folder) and listens on port 8080 (set `PORT` to change it). Computer players wait 600 ms before each move so you can follow them; set `COMPUTER_DELAY_MS` to change that. `docs/api.md` describes the server's API.
 
-On a human's turn, build the move one choice at a time: pick a card, then its targets from the list or by clicking a highlighted region on the map, then confirm.
+When starting a game, choose the basic or the advanced game. On a human's turn, build the move one choice at a time: pick a card, then its targets from the list or by clicking a highlighted region on the map, then confirm.
+
+In the advanced game each player's cunning cards are secret. With one human player, the screen shows only their cards. When several people share the screen, it asks them to pass the device on before each person's turn, and shows that person's cards only when they ask. Every hand is shown when the game ends.
 
 ### Working on the interface
 
