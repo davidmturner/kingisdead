@@ -6,6 +6,8 @@ module KingIsDead.Describe
   , describeSummon
   , describeBoard
   , describePool
+  , struggles
+  , describeConsequences
   , factionName
   , aFollower
   , cardName
@@ -63,6 +65,35 @@ describeEffect e = case e of
 describeSummon :: Summon -> String
 describeSummon Nothing = "no follower left to summon"
 describeSummon (Just (r, f)) = "summons " <> aFollower f <> " from " <> show r
+
+-- | The power struggles between two states, in track order, with each
+-- region's outcome. A struggle is the only thing that turns a region card
+-- face down, so this does not mistake a Negotiate swap for a struggle.
+struggles :: GameState -> GameState -> [(Region, Holder)]
+struggles before after =
+  [ (rcRegion c, maybe Open holder (Map.lookup (rcRegion c) (regions after)))
+  | (s, c) <- Map.toAscList (track after)
+  , not (rcFaceUp c)
+  , Just c0 <- [Map.lookup s (track before)]
+  , rcFaceUp c0
+  ]
+
+-- | What a move led to, beyond the move itself: power struggles and the end
+-- of the game. For example "Power struggle in Moray: Scottish control."
+describeConsequences :: GameState -> GameState -> [String]
+describeConsequences before after =
+  [ "Power struggle in " <> show r <> ": " <> outcome h <> "."
+  | (r, h) <- struggles before after
+  ]
+    <> case (ended before, ended after) of
+      (Nothing, Just Invasion) -> ["Three regions are unstable: France invades and the game ends."]
+      (Nothing, Just Coronation) -> ["Every region has been fought over: a new monarch is crowned and the game ends."]
+      _ -> []
+  where
+    outcome h = case h of
+      Controlled f -> factionName f <> " control"
+      Unstable -> "unstable"
+      Open -> "still open"
 
 -- | A text picture of the board, the supply and every court.
 describeBoard :: GameState -> String
