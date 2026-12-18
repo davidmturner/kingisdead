@@ -31,10 +31,14 @@ evaluate seat g = case score g of
     courtOf s = Map.findWithDefault emptyPool s (courts g)
 
     -- How far ahead the seat's side is in each faction, weighted by how
-    -- likely that faction is to be crowned.
+    -- likely that faction is to be crowned. Plot counts as a follower of the
+    -- faction likeliest to be crowned (§7.4).
+    ranked = projectedRanking g
     coronationValue =
-      sum [w * fromIntegral (lead f) | (f, w) <- zip (projectedRanking g) [1.0, 0.3, 0.05]]
-    lead f = maxOr0 [count f (courtOf s) | s <- allies] - maxOr0 [count f (courtOf s) | s <- opponents]
+      sum [w * fromIntegral (lead f) | (f, w) <- zip ranked [1.0, 0.3, 0.05]]
+    lead f = maxOr0 [count f (courtOf s) + plotFor s f | s <- allies] - maxOr0 [count f (courtOf s) | s <- opponents]
+    hand = Map.findWithDefault [] seat (hands g)
+    plotFor s f = if s == seat && Plot `elem` hand && take 1 ranked == [f] then 1 else 0
 
     -- Complete sets compared with the best opponent. In a four-player game,
     -- teammates' courts are combined (§8.2).
@@ -45,8 +49,8 @@ evaluate seat g = case score g of
       | otherwise = maxOr0 [setsOf [s] | s <- opponents]
 
     -- Holding cards back keeps options open, but a card is worth less as
-    -- fewer regions are left to fight over.
-    reserve = reserveWeight * fromIntegral (length (Map.findWithDefault [] seat (hands g))) * regionsLeft / 8
+    -- fewer regions are left to fight over. Plot can never be played.
+    reserve = reserveWeight * fromIntegral (length (filter (/= Plot) hand)) * regionsLeft / 8
     regionsLeft = fromIntegral (length [() | rs <- Map.elems (regions g), holder rs == Open])
 
 reserveWeight :: Double
