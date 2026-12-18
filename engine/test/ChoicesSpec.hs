@@ -7,10 +7,11 @@ import System.Random (mkStdGen, uniformR)
 import Test.Hspec
 import Test.QuickCheck hiding (total)
 
--- | A state part-way through a random game.
+-- | A state part-way through a random game. Odd seeds play the advanced game.
 midGame :: Int -> Int -> GameState
 midGame seed depth =
-  let states = playBots [RandomBot, RandomBot, RandomBot] (mkStdGen seed) (setUp 3 Basic seed)
+  let mode' = if odd seed then Advanced else Basic
+      states = playBots [RandomBot, RandomBot, RandomBot] (mkStdGen seed) (setUp 3 mode' seed)
    in states !! min depth (length states - 1)
 
 spec :: Spec

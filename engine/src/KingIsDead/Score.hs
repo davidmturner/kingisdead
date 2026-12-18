@@ -5,11 +5,12 @@ module KingIsDead.Score
   , score
   , teams
   , lastPlayed
+  , plotHolder
   ) where
 
 import Data.Function (on)
-import Data.List (groupBy, sortBy)
-import Data.Maybe (fromMaybe)
+import Data.List (groupBy, minimumBy, sortBy)
+import Data.Maybe (fromMaybe, listToMaybe)
 import Data.Map.Strict qualified as Map
 import Data.Ord (Down (..), comparing)
 import KingIsDead.Types
@@ -46,6 +47,8 @@ data GameResult = GameResult
   , resultWinners :: [Seat]
   -- ^ Normally one seat, or one team of two. More only if every tiebreak
   -- fails (house ruling C9).
+  , resultPlot :: Maybe (Seat, Faction)
+  -- ^ In a coronation, who revealed Plot and the faction it counted as.
   }
   deriving (Eq, Show)
 
@@ -58,12 +61,27 @@ score :: GameState -> Maybe GameResult
 score g = do
   e <- ended g
   pure $ case (e, numPlayers g) of
-    (Invasion, 4) -> GameResult Invasion [] (teamInvasion g)
-    (Invasion, _) -> GameResult Invasion [] (soloInvasion g)
-    (Coronation, 4) -> GameResult Coronation ranking (teamCoronation g ranking)
-    (Coronation, _) -> GameResult Coronation ranking (soloCoronation g ranking)
+    (Invasion, 4) -> GameResult Invasion [] (teamInvasion g) Nothing
+    (Invasion, _) -> GameResult Invasion [] (soloInvasion g) Nothing
+    (Coronation, _) -> case plotHolder g of
+      Nothing -> GameResult Coronation ranking (crown g Nothing) Nothing
+      Just s ->
+        -- The first faction that lets the holder win, alone if possible.
+        let options = [(f, crown (withPlot s f) (Just s)) | f <- allFactions]
+            suits (_, ws) = (Down (s `elem` ws), length ws)
+            (chosen, winners) = minimumBy (comparing suits) options
+         in GameResult Coronation ranking winners (Just (s, chosen))
   where
     ranking = factionRanking g
+    crown st plot
+      | numPlayers g == 4 = teamCoronation st ranking plot
+      | otherwise = soloCoronation st ranking plot
+    withPlot s f = g {courts = Map.insertWith poolUnion s (poolSingleton f) (courts g)}
+
+-- | The seat holding Plot, if any (§7.4). Plot can never be played, so its
+-- holder keeps it to the end.
+plotHolder :: GameState -> Maybe Seat
+plotHolder g = listToMaybe [s | (s, h) <- Map.toList (hands g), Plot `elem` h]
 
 -- | Keep the candidates with the highest key.
 best :: Ord k => (a -> k) -> [a] -> [a]
@@ -86,9 +104,17 @@ soloInvasion g =
 -- §5.3: most followers of the most powerful faction; then of the second most
 -- powerful; then, as the designer clarified (rules D1), whoever stopped
 -- playing action cards earliest. Cards left in hand do not matter.
-soloCoronation :: GameState -> [[Faction]] -> [Seat]
-soloCoronation g ranking =
-  best (Down . lastPlayed g) . byFactions g ranking $ seats (numPlayers g)
+--
+-- In the advanced game, Plot counts as one follower of a faction its holder
+-- chooses: 'score' tries each and keeps the one that suits the holder best.
+-- If its holder is still tied after both faction steps, they win, in place of
+-- the last tiebreak (§7.4, D12). Plot counts only in a coronation (D2).
+soloCoronation :: GameState -> [[Faction]] -> Maybe Seat -> [Seat]
+soloCoronation g ranking plot = case plot of
+  Just s | s `elem` tied -> [s]
+  _ -> best (Down . lastPlayed g) tied
+  where
+    tied = byFactions g ranking (seats (numPlayers g))
 
 -- | The first two coronation tiebreak steps, shared by solo and team play.
 --
@@ -117,9 +143,12 @@ teamInvasion g =
 -- §8.3: courts stay separate. The winning player's teammate also wins. The
 -- last tiebreak goes to the team whose most recent action card was played
 -- earliest (rules D1, applied to teams by house ruling C10).
-teamCoronation :: GameState -> [[Faction]] -> [Seat]
-teamCoronation g ranking =
-  concat . best stoppedEarliest $ teamsOf (byFactions g ranking (seats 4))
+-- Plot works as in 'soloCoronation', and its holder's teammate wins too.
+teamCoronation :: GameState -> [[Faction]] -> Maybe Seat -> [Seat]
+teamCoronation g ranking plot = case plot of
+  Just s | s `elem` tied -> concat (teamsOf [s])
+  _ -> concat . best stoppedEarliest $ teamsOf tied
   where
+    tied = byFactions g ranking (seats 4)
     teamsOf ss = [t | t <- teams, any (`elem` t) ss]
     stoppedEarliest t = Down (maximum (map (lastPlayed g) t))

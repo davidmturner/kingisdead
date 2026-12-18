@@ -227,7 +227,7 @@ Each player starts the basic game with these eight cards: Scottish Support, Wels
 ### §7.2 Ambush
 
 - **Place two Scottish followers from the supply into a region, then return a follower from that region to the supply.**
-- All the effects of the action must be resolved in the same region.
+- All the effects of the action must be resolved in the same region. **See D11** for choosing the region.
 - The follower returned to the supply may be one of the followers just placed.
 - If there are fewer than two Scottish followers in the supply, place as many as possible.
 
@@ -241,7 +241,7 @@ Each player starts the basic game with these eight cards: Scottish Support, Wels
 
 ### §7.4 Plot
 
-- **This action cannot be taken during the game.** **See D2 and D3** for how Plot works at the end of the game.
+- **This action cannot be taken during the game.** **See D2, D3 and D12** for how Plot works at the end of the game.
 - When deciding the winner of the game, reveal this card. **It counts as a follower of a faction of the player's choice.**
 - If the game ends in a coronation and the player is **tied for support among the two most powerful factions**, they win the game. This supersedes the normal tiebreaker (the player who played all their action cards first).
 
@@ -371,10 +371,14 @@ These are gaps or ambiguities in the rulebook text. They are recorded here so th
 8. **Second rank shared at a coronation.** §5.3 breaks a tie with "the second most powerful faction". Two factions that control no regions have no ranking between them, so there may be no single second faction.
 9. **Every tiebreak fails.** Neither ending says what happens if the tied players are still tied after the last tiebreak. For example, nobody may have played all their cards, or nobody may have played a card before an invasion.
 10. **"The team who first played all their action cards" (§8.3).** It is unclear whether a team has done so when one of its players has, or only when both have.
+11. **Spy copying a Spy (§7.1).** Spy copies the card on top of another player's discard pile. The rulebook does not say what happens when that card is itself a Spy. Two Spies could then copy each other without end.
+12. **Spy and the anti-undo rule (§6.6, §6.7, §7.1).** Spy "counts as an exact copy of the chosen action". The rulebook does not say whether the rule against undoing another player's Manoeuvre or Outmanoeuvre applies to a Spy that copies one.
+13. **Which card Spy copies (§7.1, §4.5).** Designer clarification D7 says a region where an action can be carried out in full must be chosen. Nothing says whether Spy must likewise copy a card it can carry out in full.
+14. **Edict's fallbacks (§7.8).** The full swap is with "a bordering region". The fallbacks (one for two, two for one, one for one) do not repeat the word "bordering".
 
 ## Appendix C: House rulings
 
-> **Not rulebook text.** These are this project's rulings on the gaps in Appendix B. David adopted them on 2026-12-17. Where a designer clarification (Appendix D) covers a point, it is noted here. The engine implements these, and its code cites them by number.
+> **Not rulebook text.** These are this project's rulings on the gaps in Appendix B. David adopted C1–C10 on 2026-12-17, and C11–C14 on 2026-12-18. Where a designer clarification (Appendix D) covers a point, it is noted here. The engine implements these, and its code cites them by number.
 
 | # | Gap (Appendix B) | Ruling |
 |---|---|---|
@@ -388,10 +392,14 @@ These are gaps or ambiguities in the rulebook text. They are recorded here so th
 | C8 | Second rank shared at a coronation (two factions control no regions) | Skip that tiebreak step and go on to the next one. |
 | C9 | Every tiebreak fails | In a coronation, a tied player who never played an action card counts as having stopped playing earliest (D1). In an invasion, one counts as having played least recently. If tied players are still level after that, they share the win. |
 | C10 | The last coronation tiebreak with four players | Following D1: the team whose most recent action card was played earliest wins. A player who never played counts as above (C9). |
+| C11 | Spy copying a Spy | A Spy on top of a discard pile cannot be copied. If no other card can be, the Spy has no effect, and the player still summons a follower. |
+| C12 | Spy and the anti-undo rule | A Spy that copies Manoeuvre or Outmanoeuvre counts as that card. It cannot undo another player's Manoeuvre or Outmanoeuvre, and a Manoeuvre or Outmanoeuvre cannot undo it, unless another action came in between. |
+| C13 | Which card Spy copies | Spy may copy any eligible card, even one it cannot carry out in full. The copied card's own rules then decide how much of it happens. |
+| C14 | Edict's fallbacks | Every fallback is still a swap with a bordering region. |
 
 ## Appendix D: Designer clarifications
 
-> **Not printed rulebook text.** The designer, Peer Sylvester, answered these points on BoardGameGeek, posting as "Peerchen". They are taken from the RulesPal FAQ for this edition, <https://rulespal.com/the-king-is-dead-second-edition/faq>, which cites each BoardGameGeek post. The original posts could not be checked directly: BoardGameGeek refused automated access. David adopted these on 2026-12-17. Where they differ from the printed rules, they take precedence.
+> **Not printed rulebook text.** The designer, Peer Sylvester, answered these points on BoardGameGeek, posting as "Peerchen". They are taken from the RulesPal FAQ for this edition, <https://rulespal.com/the-king-is-dead-second-edition/faq>, which cites each BoardGameGeek post. The original posts could not be checked directly: BoardGameGeek refused automated access. David adopted D1–D10 on 2026-12-17. D11 and D12 were added on 2026-12-18, following his decision to honour the designer's rulings. Where they differ from the printed rules, they take precedence.
 
 | # | Topic | Clarification | Source (BoardGameGeek thread / article, as cited by RulesPal) |
 |---|---|---|---|
@@ -405,3 +413,5 @@ These are gaps or ambiguities in the rulebook text. They are recorded here so th
 | D8 | Playing a Support card with nowhere to place followers (§4.5, §6.1–§6.3) | The card can still be played, and a follower is still summoned. | 2609498 / 37109858. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/english-support-no-placement-still-play) |
 | D9 | "A region bordering a controlled region" (§6.1–§6.3) | A region never borders itself. A faction's controlled region is not itself a valid target for its Support card. | 2650531 / 37611752. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/support-home-region-not-bordering-itself) |
 | D10 | Moving a follower out of the last region (§4.2, §4.4) | A summon is still required after every action, even if it leaves the contested region empty. An empty region becomes unstable. | 2674743 / 37890669. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/last-follower-final-region) |
+| D11 | Choosing Ambush's region (§7.2) | Ambush must be carried out in a region where all of it can be done. It may be resolved in part only when no region allows that, for example when the supply has no Scottish followers. | 2586554 / 36821318. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/ambush-must-pick-workable-region) |
+| D12 | When Plot's tiebreak applies (§7.4) | Only when players are still tied after the followers of the two most powerful factions are compared. It then replaces the last tiebreak (D1). The Plot holder wins if they are among the tied players, however many there are. | 2639358 / 37666887. [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/plot-coronation-tiebreak-timing), [RulesPal entry](https://rulespal.com/the-king-is-dead-second-edition/faq/plot-holder-wins-several-tied) |

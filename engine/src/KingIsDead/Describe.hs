@@ -50,7 +50,7 @@ describeMove (Play c e s) = "plays " <> cardName c <> ": " <> describeEffect e <
 describeEffect :: Effect -> String
 describeEffect e = case e of
   NoEffect -> "no effect"
-  PlaceFollowers ps -> intercalate ", " [aFollower f <> " to " <> show r | (r, f) <- ps]
+  PlaceFollowers ps -> intercalate ", " [someFollowers fs <> " to " <> show r | (r, fs) <- runs ps]
   SwapRegionCards a b d ->
     "swaps the region cards in spaces "
       <> show a
@@ -58,9 +58,39 @@ describeEffect e = case e of
       <> show b
       <> maybe ", with no disc left to place" (\r -> ", negotiation disc on " <> show r) d
   SwapFollowers (a, fa) (b, fb) ->
-    "swaps " <> followers' fa <> " in " <> show a <> " with " <> followers' fb <> " in " <> show b
+    "swaps " <> someFollowers fa <> " in " <> show a <> " with " <> someFollowers fb <> " in " <> show b
+  MoveFollowers a b fs -> "moves " <> someFollowers fs <> " from " <> show a <> " to " <> show b
+  Adjust cs -> intercalate ", " (map change (runs (map split cs)))
+  Copy c e' -> "copies " <> cardName c <> ", which " <> describeEffect e'
   where
-    followers' fs = intercalate " and " (map aFollower fs)
+    split (Put r f) = ((True, r), f)
+    split (Take r f) = ((False, r), f)
+    change ((True, r), fs) = "places " <> someFollowers fs <> " in " <> show r
+    change ((False, r), fs) = "returns " <> someFollowers fs <> " from " <> show r <> " to the supply"
+
+-- | Consecutive entries with the same key, grouped.
+runs :: Eq k => [(k, v)] -> [(k, [v])]
+runs [] = []
+runs ((k, v) : rest) =
+  let (same, other) = span ((== k) . fst) rest
+   in (k, v : map snd same) : runs other
+
+-- | For example "two Scottish followers", or "a Welsh follower and an
+-- English follower".
+someFollowers :: [Faction] -> String
+someFollowers fs =
+  intercalate
+    " and "
+    [ if n == 1 then aFollower f else numberWord n <> " " <> factionName f <> " followers"
+    | f <- allFactions
+    , let n = length (filter (== f) fs)
+    , n > 0
+    ]
+  where
+    numberWord n = case n of
+      2 -> "two"
+      3 -> "three"
+      _ -> show n
 
 describeSummon :: Summon -> String
 describeSummon Nothing = "no follower left to summon"

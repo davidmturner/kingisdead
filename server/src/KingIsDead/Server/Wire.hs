@@ -140,6 +140,9 @@ instance ToJSON Step where
     ChooseDisc r -> tag "disc" ["region" .= r]
     ChooseFrom r fs -> tag "from" ["region" .= r, "factions" .= fs]
     ChooseWith r fs -> tag "with" ["region" .= r, "factions" .= fs]
+    ChooseInto r -> tag "into" ["region" .= r]
+    ChooseReturn f r -> tag "return" ["faction" .= f, "region" .= r]
+    ChooseCopy c -> tag "copy" ["card" .= c]
     ChooseSummon Nothing -> tag "summon" ["region" .= Null, "faction" .= Null]
     ChooseSummon (Just (r, f)) -> tag "summon" ["region" .= r, "faction" .= f]
     where
@@ -158,6 +161,9 @@ instance FromJSON Step where
       "disc" -> ChooseDisc <$> o .:? "region"
       "from" -> ChooseFrom <$> o .: "region" <*> o .: "factions"
       "with" -> ChooseWith <$> o .: "region" <*> o .: "factions"
+      "into" -> ChooseInto <$> o .: "region"
+      "return" -> ChooseReturn <$> o .: "faction" <*> o .: "region"
+      "copy" -> ChooseCopy <$> o .: "card"
       "summon" -> do
         r <- o .:? "region"
         f <- o .:? "faction"

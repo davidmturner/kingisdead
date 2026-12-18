@@ -23,6 +23,9 @@ data Step
   | ChooseDisc (Maybe Region)
   | ChooseFrom Region [Faction]
   | ChooseWith Region [Faction]
+  | ChooseInto Region
+  | ChooseReturn Faction Region
+  | ChooseCopy Card
   | ChooseSummon Summon
   deriving (Eq, Ord, Show)
 
@@ -36,6 +39,11 @@ moveSteps (Play c e s) = ChooseCard c : effectSteps e <> [ChooseSummon s]
       PlaceFollowers ps -> [ChoosePlace f r | (r, f) <- sortOn snd ps]
       SwapRegionCards a b d -> [ChooseSpaces a b, ChooseDisc d]
       SwapFollowers (a, fa) (b, fb) -> [ChooseFrom a fa, ChooseWith b fb]
+      MoveFollowers a b fs -> [ChooseFrom a fs, ChooseInto b]
+      Adjust cs -> map change cs
+      Copy copied e' -> ChooseCopy copied : effectSteps e'
+    change (Put r f) = ChoosePlace f r
+    change (Take r f) = ChooseReturn f r
 
 -- | The options for the next choice, given the choices made so far. Empty
 -- when the choices already make a complete move.
@@ -66,6 +74,9 @@ describeStep s = case s of
   ChooseDisc (Just r) -> "Put the negotiation disc on " <> show r
   ChooseFrom r fs -> "Move " <> followers' fs <> " out of " <> show r
   ChooseWith r fs -> "in exchange for " <> followers' fs <> " from " <> show r
+  ChooseInto r -> "into " <> show r
+  ChooseReturn f r -> "Return " <> aFollower f <> " from " <> show r <> " to the supply"
+  ChooseCopy c -> "Copy " <> cardName c
   ChooseSummon Nothing -> "No follower is left to summon"
   ChooseSummon (Just (r, f)) -> "Summon " <> aFollower f <> " from " <> show r
   where
