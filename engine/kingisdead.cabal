@@ -41,9 +41,10 @@ executable kingisdead
   other-modules:    Options
                     Play
                     Tournament
-  ghc-options:      -O2 -rtsopts
+  ghc-options:      -O2 -threaded -rtsopts "-with-rtsopts=-N"
   build-depends:    kingisdead
                   , containers
+                  , deepseq
                   , random
                   , time >=1.12 && <1.15
 
