@@ -19,6 +19,7 @@ cd engine
 cabal run kingisdead -- play human mcts              # you against the strongest computer player
 cabal run kingisdead -- play human greedy mcts       # three players
 cabal run kingisdead -- play mcts greedy             # watch two computer players
+cabal run kingisdead -- play human mcts --advanced   # the advanced game, with cunning cards
 cabal run kingisdead -- tournament mcts greedy --games 100
 ```
 
@@ -28,7 +29,9 @@ Seats are listed in turn order. Each is `human` or a computer player:
 - `greedy` picks the move that looks best one step ahead. It is quick.
 - `random` picks any legal move.
 
-Add `--seed N` to replay a particular game. Tournaments rotate who starts, and run games in parallel on every core. Only the basic game can be played so far.
+Add `--advanced` to play the advanced game, with the cunning action cards (§3.1 and §7 of [the rules](docs/rules.md)). Add `--seed N` to replay a particular game. Tournaments rotate who starts, and run games in parallel on every core.
+
+The browser can only play the basic game so far.
 
 ## Play in the browser
 

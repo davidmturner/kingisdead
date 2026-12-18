@@ -36,7 +36,7 @@ runPlay args = do
   putStrLn ("Game seed " <> show (seed :: Int) <> ". Seats in turn order:")
   mapM_ (\(i, p) -> putStrLn ("  Seat " <> show i <> ": " <> seatName p)) (zip [1 :: Int ..] players)
   g0 <- either (\e -> hPutStrLn stderr (show e) >> exitFailure) pure $
-    newGame (SetupOptions (length players) Basic (Seat 0)) (mkStdGen seed)
+    newGame (SetupOptions (length players) (gameMode args) (Seat 0)) (mkStdGen seed)
   -- A human sees the board before each of their turns anyway.
   case players of
     (BotSeat _ : _) -> putStrLn "" >> putStr (describeBoard g0)

@@ -38,12 +38,12 @@ data Outcome = Outcome
 
 instance NFData Outcome
 
-playOne :: [Bot] -> Int -> Int -> Either String Outcome
-playOne bots seed0 i = do
+playOne :: Mode -> [Bot] -> Int -> Int -> Either String Outcome
+playOne mode' bots seed0 i = do
   let n = length bots
       lineup = take n (drop (i `mod` n) (cycle (zip [0 :: Int ..] bots)))
       entrant (Seat s) = fst (lineup !! s)
-  g0 <- either (Left . show) Right (newGame (SetupOptions n Basic (Seat 0)) (mkStdGen (seed0 + i)))
+  g0 <- either (Left . show) Right (newGame (SetupOptions n mode' (Seat 0)) (mkStdGen (seed0 + i)))
   let final = last (playBots (map snd lineup) (mkStdGen (seed0 + i)) g0)
       winners = maybe [] resultWinners (score final)
       share = 1 / fromIntegral (max 1 (length winners))
@@ -73,7 +73,7 @@ runTournament args = do
   vars <- forM [0 .. games - 1] $ \i -> do
     var <- newEmptyMVar
     _ <- forkIO . bracket_ (waitQSem slots) (signalQSem slots) $ do
-      o <- Exception.evaluate (force (playOne bots seed0 i))
+      o <- Exception.evaluate (force (playOne (gameMode args) bots seed0 i))
       k <- atomicModifyIORef' done (\d -> (d + 1, d + 1))
       when (k `mod` 10 == 0) $ putStr "." >> hFlush stdout
       putMVar var o
