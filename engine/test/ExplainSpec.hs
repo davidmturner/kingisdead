@@ -7,8 +7,12 @@ import System.Random (mkStdGen)
 import Test.Hspec
 import Test.QuickCheck hiding (total)
 
+-- | A finished random game. Odd seeds play the advanced game.
 finishedGame :: Int -> Int -> GameState
-finishedGame players seed = last (playBots (replicate players RandomBot) (mkStdGen seed) (setUp players Basic seed))
+finishedGame players seed =
+  last (playBots (replicate players RandomBot) (mkStdGen seed) (setUp players mode' seed))
+  where
+    mode' = if odd seed then Advanced else Basic
 
 -- | The sentence that should end the explanation, from 'score' itself.
 expectedEnding :: GameState -> GameResult -> String

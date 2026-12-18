@@ -7,7 +7,7 @@ module KingIsDead.Explain
 import Data.List (intercalate)
 import Data.Map.Strict qualified as Map
 import Data.Ord (Down (..))
-import KingIsDead.Describe (factionName)
+import KingIsDead.Describe (aFollower, factionName)
 import KingIsDead.Score (GameResult (..), lastPlayed, score, teams)
 import KingIsDead.Types
 
@@ -92,15 +92,24 @@ invasion g sides =
     teamGame = numPlayers g == 4
     have side = if length (sideSeats side) > 1 then "have" else "has"
 
--- §5.3 and §8.3.
+-- §5.3 and §8.3. Plot (§7.4) is counted by adding its follower to its
+-- holder's court, as "KingIsDead.Score" does.
 coronation :: GameState -> [String]
-coronation g =
+coronation g0 =
   [ "Every region has been fought over."
   , powerSentence
   ]
     <> rankingNotes
+    <> plotNote
     <> step1
   where
+    plot = score g0 >>= resultPlot
+    g = case plot of
+      Just (s, f) -> g0 {courts = Map.insertWith poolUnion s (poolSingleton f) (courts g0)}
+      Nothing -> g0
+    plotNote = case plot of
+      Just (s, f) -> [seatName s <> " reveals Plot, which counts as " <> aFollower f <> " in their court."]
+      Nothing -> []
     ranking = factionRanking' g
     tier i = if i < length ranking then ranking !! i else []
     controlled f = length [() | rs <- Map.elems (regions g), holder rs == Controlled f]
@@ -149,6 +158,11 @@ coronation g =
         )
           : step3 tied
     step3 tied
+      | Just (s, _) <- plot
+      , s `elem` tied =
+          [ "Still tied, and " <> seatName s <> " holds Plot, which wins the tie (§7.4)."
+          , if teamGame then won [Team (concat [t | t <- teams, s `elem` t])] else won [Solo s]
+          ]
       | teamGame =
           let ts = [t | t <- teams, any (`elem` t) tied]
               latest t = maximum (map (lastPlayed g) t)

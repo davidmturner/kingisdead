@@ -3,6 +3,7 @@ module Main (main) where
 import AISpec qualified
 import BoardSpec qualified
 import ChoicesSpec qualified
+import CunningSpec qualified
 import DescribeSpec qualified
 import ExplainSpec qualified
 import PlacementSpec qualified
@@ -23,6 +24,7 @@ main = hspec $ do
   describe "Placement cards" PlacementSpec.spec
   describe "Swap cards" SwapSpec.spec
   describe "Building moves step by step" ChoicesSpec.spec
+  describe "Cunning action cards" CunningSpec.spec
   describe "Describing moves" DescribeSpec.spec
   describe "Explaining the result" ExplainSpec.spec
   describe "Computer players" AISpec.spec

@@ -41,8 +41,8 @@ legalPlays g
       , e <- cardEffects c g
       ]
 
--- | The legal ways to resolve a card. Empty only for cards the engine cannot
--- play yet.
+-- | The legal ways to resolve a card. Empty only for Plot, which can never be
+-- played (§7.4).
 cardEffects :: Card -> GameState -> [Effect]
 cardEffects card g = case card of
   ScottishSupport -> support Scots g
@@ -52,8 +52,18 @@ cardEffects card g = case card of
   Negotiate -> negotiate g
   Manoeuvre -> manoeuvre g
   Outmanoeuvre -> outmanoeuvre g
-  -- Not yet implemented: the cunning actions (advanced game).
-  _ -> []
+  Spy -> spy g
+  Ambush -> ambush g
+  March -> march g
+  Plot -> []
+  Aid -> aid g
+  Influence -> influence g
+  Dispute -> dispute g
+  Edict -> edict g
+  Resist -> resist g
+  Quell -> returnAndPlace Welsh g
+  Suppress -> suppress g
+  Muster -> returnAndPlace Scots g
 
 -- | Followers a seat may summon after an action (§4.4): any follower in any
 -- region, never from the supply. If no region has a follower, the summon is
@@ -205,14 +215,16 @@ allowed card g = filter (not . isUndo card g)
 -- Manoeuvre or Outmanoeuvre: the previous action was the same card, played by
 -- someone else, and this swap restores the board as it was before it
 -- (§6.6, §6.7, house ruling C6, D6). Passes and power struggles in between do
--- not count as actions.
+-- not count as actions. A Spy copying one of these cards counts as that card,
+-- both as the earlier action and as the undoing one (house ruling C12).
 isUndo :: Card -> GameState -> Effect -> Bool
 isUndo card g effect = case lastAction g of
   Just la ->
-    laCard la == card
-      && laSeat la /= toAct g
-      && card `elem` [Manoeuvre, Outmanoeuvre]
-      && movement effect == Map.map negate (movement (laEffect la))
+    let (prevCard, prevEffect) = effective (laCard la) (laEffect la)
+     in prevCard == card
+          && laSeat la /= toAct g
+          && card `elem` [Manoeuvre, Outmanoeuvre]
+          && movement effect == Map.map negate (movement prevEffect)
   Nothing -> False
 
 -- | The net change a swap makes to each region's followers.
@@ -222,3 +234,199 @@ movement (SwapFollowers (a, fromA) (b, fromB)) =
     concat [[((a, f), -1), ((b, f), 1)] | f <- fromA]
       <> concat [[((b, f), -1), ((a, f), 1)] | f <- fromB]
 movement _ = Map.empty
+
+-- ---------------------------------------------------------------------------
+-- Cunning action cards (§7)
+
+-- | The largest groups of up to @n@ followers, of the given factions, that the
+-- pool can supply. Each group is sorted. With none available, one empty group.
+draws :: Int -> [Faction] -> Pool -> [[Faction]]
+draws n kinds pool = go k kinds
+  where
+    k = min n (sum [count f pool | f <- kinds])
+    go 0 _ = [[]]
+    go _ [] = []
+    go m (f : fs) =
+      [replicate i f <> rest | i <- [min m (count f pool), min m (count f pool) - 1 .. 0], rest <- go (m - i) fs]
+
+-- | The first non-empty list, or no effect at all.
+firstOf :: [[Effect]] -> [Effect]
+firstOf tiers = case filter (not . null) tiers of
+  (es : _) -> es
+  [] -> [NoEffect]
+
+others :: Faction -> [Faction]
+others f = filter (/= f) allFactions
+
+-- | Spy (§7.1): resolve the card on top of another player's discard pile, as
+-- an exact copy. A Spy on top of a pile cannot be copied (house ruling C11).
+-- Any eligible card may be chosen, even one that cannot be resolved in full
+-- (house ruling C13).
+spy :: GameState -> [Effect]
+spy g = case tops of
+  [] -> [NoEffect]
+  cs -> [Copy c e | c <- cs, e <- cardEffects c g]
+  where
+    tops =
+      nub
+        [ c
+        | (s, c : _) <- Map.toList (discards g)
+        , s /= toAct g
+        , c /= Spy
+        ]
+
+-- | Ambush (§7.2): two Scottish followers from the supply into a region, then
+-- one follower from that region back to the supply. It must be done in a
+-- region where all of it can be (D11). With no Scots in the supply, only the
+-- return is possible.
+ambush :: GameState -> [Effect]
+ambush g
+  | n > 0 =
+      orNoEffect
+        [ Adjust (replicate n (Put r Scots) <> [Take r f])
+        | r <- openRegions g
+        , f <- allFactions
+        , count f (add Scots n (followersIn r g)) > 0
+        ]
+  | otherwise =
+      orNoEffect
+        [ Adjust [Take r f]
+        | r <- openRegions g
+        , f <- allFactions
+        , count f (followersIn r g) > 0
+        ]
+  where
+    n = min 2 (count Scots (supply g))
+
+-- | March (§7.3): two followers from one region to a bordering region. If no
+-- two can move, one; otherwise no effect.
+march :: GameState -> [Effect]
+march g = firstOf [moves 2, moves 1]
+  where
+    moves k =
+      [ MoveFollowers a b fs
+      | a <- allRegions
+      , let pool = followersIn a g
+      , total pool >= k
+      , b <- bordering a
+      , b `elem` openRegions g
+      , fs <- draws k allFactions pool
+      ]
+
+-- | Aid (§7.5): two followers of the faction with the most in the supply into
+-- any one region. A tie for the most lets the player choose.
+aid :: GameState -> [Effect]
+aid g
+  | most == 0 = [NoEffect]
+  | otherwise =
+      orNoEffect
+        [ PlaceFollowers (replicate (min 2 most) (r, f))
+        | f <- allFactions
+        , count f (supply g) == most
+        , r <- openRegions g
+        ]
+  where
+    most = maximum [count f (supply g) | f <- allFactions]
+
+-- | A swap between two regions of @k@ followers of one faction for @m@
+-- followers of other factions. Only bordering regions if @near@.
+factionSwaps :: Faction -> Bool -> GameState -> (Int, Int) -> [Effect]
+factionSwaps f near g (k, m) =
+  [ SwapFollowers (a, replicate k f) (b, ys)
+  | a <- allRegions
+  , count f (followersIn a g) >= k
+  , b <- if near then bordering a else filter (/= a) allRegions
+  , ys <- draws m (others f) (followersIn b g)
+  , length ys == m
+  ]
+
+-- | Influence (§7.6): one English follower for two non-English followers in
+-- another region; if that is impossible, one for one.
+influence :: GameState -> [Effect]
+influence g = firstOf (map (factionSwaps English False g) [(1, 2), (1, 1)])
+
+-- | Dispute (§7.7): a Welsh follower for a non-Welsh follower in another
+-- region.
+dispute :: GameState -> [Effect]
+dispute g = firstOf [factionSwaps Welsh False g (1, 1)]
+
+-- | Edict (§7.8): two Scottish followers for two non-Scottish followers in a
+-- bordering region; then one for two or two for one; then one for one. Every
+-- fallback is still between bordering regions (house ruling C14).
+edict :: GameState -> [Effect]
+edict g =
+  firstOf
+    [ factionSwaps Scots True g (2, 2)
+    , factionSwaps Scots True g (1, 2) <> factionSwaps Scots True g (2, 1)
+    , factionSwaps Scots True g (1, 1)
+    ]
+
+-- | Resist (§7.9): two non-Scottish followers from the supply into a region
+-- that Scottish Support could reach.
+resist :: GameState -> [Effect]
+resist g = case draws 2 (others Scots) (supply g) of
+  [[]] -> [NoEffect]
+  groups ->
+    orNoEffect
+      [PlaceFollowers [(r, f) | f <- fs] | r <- supportTargets Scots g, fs <- groups]
+
+-- | Quell (§7.10) and Muster (§7.12): return a follower of the faction from a
+-- region its Support card could reach, then place two followers of any
+-- faction from the supply into that region. A region with such a follower
+-- must be chosen if there is one (D7); otherwise only the placing happens.
+returnAndPlace :: Faction -> GameState -> [Effect]
+returnAndPlace f g =
+  firstOf
+    [ [ Adjust (Take r f : [Put r x | x <- xs])
+      | r <- withFaction
+      , xs <- draws 2 allFactions (add f 1 (supply g))
+      ]
+    , [ Adjust [Put r x | x <- xs]
+      | r <- targets
+      , xs <- draws 2 allFactions (supply g)
+      , not (null xs)
+      ]
+    ]
+  where
+    targets = supportTargets f g
+    withFaction = [r | r <- targets, count f (followersIn r g) > 0]
+
+-- | Suppress (§7.11): in a region English Support could reach, return an
+-- English follower, then another follower, then place one follower from the
+-- supply. The region where the most of this can be done must be chosen (D7).
+-- The card skips the first return only if no such region has an English
+-- follower, and skips both returns only if none has any follower.
+suppress :: GameState -> [Effect]
+suppress g =
+  firstOf
+    [ [ Adjust [Take r English, Take r y, Put r x]
+      | r <- targets
+      , let pool = followersIn r g
+      , count English pool >= 1
+      , y <- allFactions
+      , count y (remove English 1 pool) > 0
+      , x <- allFactions
+      , count x (add y 1 (add English 1 (supply g))) > 0
+      ]
+    , [ Adjust [Take r English, Put r x]
+      | r <- targets
+      , count English (followersIn r g) >= 1
+      , x <- allFactions
+      , count x (add English 1 (supply g)) > 0
+      ]
+    , [ Adjust [Take r y, Put r x]
+      | not (any (\r -> count English (followersIn r g) > 0) targets)
+      , r <- targets
+      , y <- allFactions
+      , count y (followersIn r g) > 0
+      , x <- allFactions
+      , count x (add y 1 (supply g)) > 0
+      ]
+    , [ Adjust [Put r x]
+      | r <- targets
+      , x <- allFactions
+      , count x (supply g) > 0
+      ]
+    ]
+  where
+    targets = supportTargets English g

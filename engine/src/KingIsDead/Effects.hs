@@ -39,8 +39,13 @@ applyEffect seat effect g = case effect of
           Just _ -> Map.adjust (subtract 1) seat (negotiationDiscs g)
           Nothing -> negotiationDiscs g
      in g {track = marked, negotiationDiscs = discs}
+  MoveFollowers a b fs -> moveAll a b fs g
+  Adjust changes -> foldl change g changes
+  Copy _ e -> applyEffect seat e g
   where
     place st (r, f) = onRegion r (add f 1) st {supply = remove f 1 (supply st)}
+    change st (Put r f) = place st (r, f)
+    change st (Take r f) = onRegion r (remove f 1) st {supply = add f 1 (supply st)}
     moveAll from to fs st = foldl (\st' f -> onRegion to (add f 1) (onRegion from (remove f 1) st')) st fs
 
 -- | Move a follower from a region to a seat's court (§4.4).

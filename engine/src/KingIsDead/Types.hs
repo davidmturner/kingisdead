@@ -43,6 +43,8 @@ module KingIsDead.Types
 
     -- * Moves
   , Effect (..)
+  , Change (..)
+  , effective
   , Summon
   , Move (..)
   , LastAction (..)
@@ -282,10 +284,33 @@ data Effect
   -- and put the negotiation disc on the card for this region, which is one
   -- of the two. 'Nothing' if the player has no disc left (house ruling C4).
   | SwapFollowers (Region, [Faction]) (Region, [Faction])
-  -- ^ Manoeuvre and Outmanoeuvre (§6.6, §6.7). The followers listed for the
+  -- ^ Manoeuvre and Outmanoeuvre (§6.6, §6.7), and the cunning swaps
+  -- Influence, Dispute and Edict (§7.6–§7.8). The followers listed for the
   -- first region move to the second, and those listed for the second move
   -- to the first. Factions are sorted.
+  | MoveFollowers Region Region [Faction]
+  -- ^ March (§7.3): these followers move from the first region to the
+  -- second. Sorted.
+  | Adjust [Change]
+  -- ^ Followers placed from and returned to the supply, in the order the
+  -- card gives: Ambush, Quell, Suppress and Muster (§7.2, §7.10–§7.12).
+  | Copy Card Effect
+  -- ^ Spy (§7.1): the card copied from the top of another player's discard
+  -- pile, and how its effect was resolved.
   deriving (Eq, Ord, Show)
+
+-- | One follower placed from the supply into a region, or returned from a
+-- region to the supply.
+data Change
+  = Put Region Faction
+  | Take Region Faction
+  deriving (Eq, Ord, Show)
+
+-- | The card an action counts as, and its effect. Spy counts as an exact copy
+-- of the card it copies (§7.1).
+effective :: Card -> Effect -> (Card, Effect)
+effective _ (Copy c e) = effective c e
+effective c e = (c, e)
 
 -- | The follower summoned to court after an action (§4.4). 'Nothing' only
 -- when no region has a follower to take (house ruling C3).
