@@ -1,0 +1,66 @@
+cabal-version:   3.0
+name:            kingisdead-server
+version:         0.1.0.0
+synopsis:        HTTP and WebSocket server for The King Is Dead
+license:         NONE
+build-type:      Simple
+tested-with:     GHC ==9.12.2
+
+common shared
+  default-language:   GHC2021
+  default-extensions: OverloadedStrings
+  ghc-options:      -Wall -Wcompat -Wincomplete-uni-patterns -Wincomplete-record-updates -Wredundant-constraints
+  build-depends:    base >=4.21 && <5
+
+library
+  import:           shared
+  hs-source-dirs:   src
+  exposed-modules:  KingIsDead.Server.Api
+                    KingIsDead.Server.Game
+                    KingIsDead.Server.Live
+                    KingIsDead.Server.View
+                    KingIsDead.Server.Wire
+  build-depends:    kingisdead
+                  , aeson >=2.2 && <2.4
+                  , bytestring
+                  , containers
+                  , http-types
+                  , random
+                  , servant >=0.20 && <0.21
+                  , servant-server >=0.20 && <0.21
+                  , stm
+                  , text >=2.0 && <2.2
+                  , wai
+                  , wai-websockets
+                  , websockets >=0.13 && <0.14
+
+executable kingisdead-server
+  import:           shared
+  hs-source-dirs:   app
+  main-is:          Main.hs
+  ghc-options:      -O2 -threaded -rtsopts
+  build-depends:    kingisdead-server
+                  , warp >=3.3 && <3.5
+
+test-suite spec
+  import:           shared
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Spec.hs
+  other-modules:    ApiSpec
+                    GameSpec
+                    LiveSpec
+  ghc-options:      -threaded
+  build-depends:    kingisdead
+                  , kingisdead-server
+                  , aeson
+                  , bytestring
+                  , hspec
+                  , hspec-wai >=0.11 && <0.12
+                  , http-types
+                  , stm
+                  , text
+                  , wai
+                  , wai-extra
+                  , warp
+                  , websockets

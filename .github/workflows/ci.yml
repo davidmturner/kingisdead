@@ -6,11 +6,8 @@ on:
     branches: [main]
 
 jobs:
-  engine:
+  haskell:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: engine
     steps:
       - uses: actions/checkout@v4
 
@@ -28,7 +25,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ steps.setup.outputs.cabal-store }}
-          key: ${{ runner.os }}-ghc-9.12.2-${{ hashFiles('engine/dist-newstyle/cache/plan.json') }}
+          key: ${{ runner.os }}-ghc-9.12.2-${{ hashFiles('dist-newstyle/cache/plan.json') }}
           restore-keys: ${{ runner.os }}-ghc-9.12.2-
 
       - name: Build

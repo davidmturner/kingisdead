@@ -8,7 +8,8 @@ This is a fan project for personal play. It is not affiliated with or endorsed b
 
 - `docs/rules.md` — the rules the engine implements, with section numbers that the code cites.
 - `docs/architecture-plan.html` — the architecture and delivery plan.
-- `engine/` — the rules engine, a pure Haskell library.
+- `engine/` — the rules engine, a pure Haskell library, and the terminal client.
+- `server/` — the game server: an HTTP API with live updates over WebSockets. See `docs/api.md`.
 
 ## Play in the terminal
 
@@ -22,12 +23,19 @@ cabal run kingisdead -- tournament greedy random --games 200
 
 Seats are listed in turn order, and each is `human`, `random` or `greedy`. Add `--seed N` to replay a particular game. Only the basic game can be played so far.
 
-## Build and test
-
-Needs GHC 9.12 and cabal 3.14 (for example from [GHCup](https://www.haskell.org/ghcup/)).
+## Run the game server
 
 ```bash
-cd engine
-cabal build
-cabal test --test-show-details=direct
+cabal run kingisdead-server        # listens on port 8080; set PORT to change it
+```
+
+The web interface that uses it comes in the next phase. Until then, `docs/api.md` describes the API.
+
+## Build and test
+
+Needs GHC 9.12 and cabal 3.14 (for example from [GHCup](https://www.haskell.org/ghcup/)). Run these from the repository root.
+
+```bash
+cabal build all
+cabal test all --test-show-details=direct
 ```
